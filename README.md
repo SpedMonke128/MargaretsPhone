@@ -1,7 +1,26 @@
-# MargaretsPhone
+# Margaret's Phone
 
-A project repository for MargaretsPhone.
+A simple phone home screen prototype for Margaret, 82, who wants to "reach my family without worrying I'll press the wrong thing."
 
-## Status
+**Live prototype:** https://spedmonke128.github.io/MargaretsPhone/
 
-This README was updated on December 2, 2026.
+## What she can do
+
+1. **Call Family** – tap a person, then confirm "Yes, call".
+2. **My Calendar** – see today's and upcoming plans in a plain list.
+3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
+4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
+
+## How the design helps Margaret
+
+- **Only four big buttons on the home screen.** Each one matches a task she actually does, so there is nothing extra to get lost in.
+- **Big text and words with every icon.** Labels like "Call Family" say exactly what happens, so she never has to guess what an icon means.
+- **Large, well-spaced buttons.** Every button is at least 84 pixels tall with gaps between, which makes accidental taps much less likely.
+- **"Are you sure?" before anything happens.** Calling or sending a photo always asks first, with a clear "No, go back" option.
+- **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
+- **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
+- **Family shown by name and relationship** ("Susan – Your daughter"), not phone numbers.
+- **Step-by-step photo sharing** ("Step 1 of 2") so she always knows how far along she is.
+- **High contrast colors** that are easy to read for older eyes.
+
+The family members, messages, and calendar are made up for this prototype.
