@@ -15,7 +15,7 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 
 - **Only four big buttons on the home screen.** Each one matches a task she actually does, so there is nothing extra to get lost in.
 - **Big text and words with every icon.** Labels like "Call Family" say exactly what happens, so she never has to guess what an icon means.
-- **Large, well-spaced buttons.** Every button is at least 84 pixels tall with gaps between, which makes accidental taps much less likely.
+- **Large, well-spaced buttons.** The main buttons are at least 84 pixels tall with gaps between, which makes accidental taps much less likely.
 - **"Are you sure?" before anything happens.** Calling or sending a photo always asks first, with a clear "No, go back" option.
 - **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
 - **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
