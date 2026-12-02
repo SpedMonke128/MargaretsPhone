@@ -166,6 +166,24 @@
   .speak .icon { font-size: 36px; width: auto; }
   .speak .big { font-size: 28px; }
   .speak.on { background: #f2c200; }
+  .today-card {
+    background: #fff; color: var(--ink); border: 4px solid var(--cal);
+    flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; font-weight: 400;
+  }
+  .today-date { font-size: 28px; font-weight: 700; color: var(--cal); }
+  .home-plans { display: flex; flex-direction: column; gap: 4px; font-size: 24px; }
+  .home-plans b { color: var(--cal); }
+  .see-cal { font-size: 20px; font-weight: 700; color: var(--cal); }
+  input[type=text] {
+    font: inherit; font-size: 26px; width: 100%; margin-top: 8px; padding: 14px;
+    border: 3px solid #8a8170; border-radius: 14px;
+  }
+  input[type=text]:focus { outline: 5px solid #f2c200; }
+  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .time-grid button { min-height: 80px; justify-content: center; text-align: center; font-size: 28px; }
+  .time-grid .part { grid-column: 1 / -1; font-size: 22px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+  .rm { background: #fff; color: var(--no); border: 3px solid var(--no); min-height: 60px;
+        margin-top: 12px; justify-content: center; font-size: 22px; }
   [hidden] { display: none !important; }
   .sr { position: absolute; left: -9999px; }
 </style>
@@ -182,6 +200,11 @@
 
     <!-- HOME -->
     <section class="screen active" id="home" aria-label="Home">
+      <button class="today-card" id="todayCard" data-go="calendar">
+        <span class="today-date" id="homeDate"></span>
+        <span id="homePlans" class="home-plans"></span>
+        <span class="see-cal">See my calendar ›</span>
+      </button>
       <p class="help">What would you like to do?</p>
       <button class="home-tile call" data-go="family">
         <span class="icon" aria-hidden="true">📞</span>
@@ -244,6 +267,7 @@
       <button class="cal" id="backToToday" hidden style="justify-content:center"><span class="big">Go to today</span></button>
       <div class="day-head" id="dayTitle"></div>
       <div id="calList" style="display:flex;flex-direction:column;gap:18px"></div>
+      <button class="cal" id="addPlanBtn" style="justify-content:center"><span class="icon" aria-hidden="true">➕</span><span class="big" id="addPlanLabel">Add a plan</span></button>
       <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
 
@@ -291,6 +315,50 @@
       <div class="pair">
         <button class="photo" id="sendYes" style="justify-content:center"><span class="big">Yes, send it</span></button>
         <button class="plain" data-go="photoWho" style="justify-content:center"><span class="big">No, go back</span></button>
+      </div>
+    </section>
+
+    <!-- ADD PLAN: WHAT -->
+    <section class="screen" id="addWhat" aria-label="Add a plan: what">
+      <p class="help"><strong>Step 1 of 3:</strong> What is the plan? <span id="addForDay"></span></p>
+      <div class="pair" id="whatChoices"></div>
+      <div class="card">
+        <label for="whatOther" style="font-weight:700">Or type it here:</label>
+        <input id="whatOther" type="text" maxlength="40" placeholder="e.g. Church" autocomplete="off">
+      </div>
+      <button class="cal" id="whatOtherNext" style="justify-content:center"><span class="big">Next ›</span></button>
+      <button class="plain" data-go="calendar" style="justify-content:center"><span class="big">✕ Cancel</span></button>
+    </section>
+
+    <!-- ADD PLAN: TIME -->
+    <section class="screen" id="addTime" aria-label="Add a plan: time">
+      <p class="help"><strong>Step 2 of 3:</strong> What time is <strong id="addWhatName"></strong>?</p>
+      <div class="time-grid" id="timeChoices"></div>
+      <button class="plain" data-go="addWhat" style="justify-content:center"><span class="big">← Back</span></button>
+    </section>
+
+    <!-- ADD PLAN: CONFIRM -->
+    <section class="screen" id="addConfirm" aria-label="Add a plan: check">
+      <p class="help"><strong>Step 3 of 3:</strong> Is this right?</p>
+      <div class="card confirm-box">
+        <p class="when" id="acWhen"></p>
+        <h2 id="acWhat"></h2>
+      </div>
+      <div class="pair">
+        <button class="cal" id="addYes" style="justify-content:center"><span class="big">Yes, add it</span></button>
+        <button class="plain" data-go="addTime" style="justify-content:center"><span class="big">No, go back</span></button>
+      </div>
+    </section>
+
+    <!-- REMOVE PLAN -->
+    <section class="screen" id="removeConfirm" aria-label="Remove a plan">
+      <div class="card confirm-box">
+        <h2 id="rmQuestion"></h2>
+        <p id="rmWhen"></p>
+      </div>
+      <div class="pair">
+        <button class="no" id="rmYes" style="justify-content:center"><span class="big">Yes, remove it</span></button>
+        <button class="plain" data-go="calendar" style="justify-content:center"><span class="big">No, keep it</span></button>
       </div>
     </section>
 
@@ -342,7 +410,8 @@
     home: "Hello, Margaret", family: "Call Family", confirmCall: "Call Family",
     inCall: "Calling", calendar: "My Calendar", messages: "Messages",
     readMsg: "Messages", photos: "Share a Photo", photoWho: "Share a Photo",
-    photoConfirm: "Share a Photo", done: "All done"
+    photoConfirm: "Share a Photo", done: "All done",
+    addWhat: "Add a Plan", addTime: "Add a Plan", addConfirm: "Add a Plan", removeConfirm: "Remove a Plan"
   };
 
   function go(id) {
@@ -401,6 +470,15 @@
   const today = new Date(); today.setHours(0,0,0,0);
   const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   events.forEach(ev => { const d = new Date(today); d.setDate(d.getDate() + ev.in); ev.date = d; });
+  const toMin = t => { const m = t.match(/(\d+):(\d+) (AM|PM)/); return m ? (m[1] % 12) * 60 + +m[2] + (m[3] === "PM" ? 720 : 0) : 0; };
+  // Plans Margaret adds are kept in this browser
+  let mine = [];
+  try { mine = JSON.parse(localStorage.getItem("margaretPlans") || "[]"); } catch (e) { mine = []; }
+  mine.forEach(ev => { ev.date = new Date(ev.y, ev.m, ev.d); ev.where = ""; events.push(ev); });
+  function savePlans() {
+    try { localStorage.setItem("margaretPlans", JSON.stringify(events.filter(e => e.mine).map(({ y, m, d, time, what, id }) => ({ y, m, d, time, what, id, mine: true })))); } catch (e) {}
+  }
+  const plansOn = d => events.filter(ev => dayKey(ev.date) === dayKey(d)).sort((a, b) => toMin(a.time) - toMin(b.time));
   let viewYear = today.getFullYear(), viewMonth = today.getMonth(), picked = new Date(today);
   const longDate = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
@@ -418,7 +496,7 @@
       const b = document.createElement("button");
       b.textContent = n;
       const k = dayKey(d);
-      const count = events.filter(ev => dayKey(ev.date) === k).length;
+      const count = plansOn(d).length;
       if (count) b.classList.add("has");
       if (k === dayKey(today)) b.classList.add("is-today");
       if (k === dayKey(picked)) b.classList.add("picked");
@@ -432,15 +510,102 @@
   function renderDay() {
     const isToday = dayKey(picked) === dayKey(today);
     $("dayTitle").textContent = isToday ? "Today's plans" : longDate(picked);
-    const list = events.filter(ev => dayKey(ev.date) === dayKey(picked));
+    const list = plansOn(picked);
     $("calList").innerHTML = list.length ? "" : '<div class="card"><p>Nothing planned this day.</p></div>';
     list.forEach(ev => {
       const c = document.createElement("div");
       c.className = "card";
-      c.innerHTML = `<p class="when">${ev.time}</p><h2>${ev.what}</h2><p>${ev.where}</p>`;
+      c.innerHTML = '<p class="when"></p><h2></h2><p></p>';
+      c.querySelector(".when").textContent = ev.time;
+      c.querySelector("h2").textContent = ev.what;
+      c.querySelector("p:last-of-type").textContent = ev.where || "Added by you";
+      if (ev.mine) {
+        const r = document.createElement("button");
+        r.className = "rm";
+        r.textContent = "Remove this plan";
+        r.addEventListener("click", () => {
+          removing = ev;
+          $("rmQuestion").textContent = `Remove "${ev.what}"?`;
+          $("rmWhen").textContent = `${longDate(ev.date)} at ${ev.time}`;
+          go("removeConfirm");
+        });
+        c.appendChild(r);
+      }
       $("calList").appendChild(c);
     });
+    $("addPlanLabel").textContent = isToday ? "Add a plan for today" : `Add a plan for ${picked.toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
+    renderHome();
   }
+  function renderHome() {
+    $("homeDate").textContent = "Today is " + longDate(today);
+    const list = plansOn(today);
+    const box = $("homePlans");
+    box.innerHTML = "";
+    if (!list.length) box.textContent = "Nothing planned today.";
+    list.forEach(ev => {
+      const line = document.createElement("span");
+      line.innerHTML = "<b></b> ";
+      line.querySelector("b").textContent = ev.time;
+      line.append(ev.what);
+      box.appendChild(line);
+    });
+  }
+
+  // ---- Add / remove a plan ----
+  let removing = null, newPlan = {};
+  const whatPresets = ["🩺 Doctor", "🍽️ Lunch", "👨‍👩‍👧 Family visit", "📞 Phone call", "💊 Pharmacy", "⛪ Church"];
+  whatPresets.forEach(w => {
+    const b = document.createElement("button");
+    b.className = "cal";
+    b.innerHTML = `<span class="big" style="font-size:28px">${w}</span>`;
+    b.addEventListener("click", () => pickWhat(w.replace(/^\S+\s/, "")));
+    $("whatChoices").appendChild(b);
+  });
+  function pickWhat(w) {
+    newPlan.what = w;
+    $("addWhatName").textContent = w;
+    go("addTime");
+  }
+  $("whatOtherNext").addEventListener("click", () => {
+    const v = $("whatOther").value.trim();
+    if (!v) { $("whatOther").focus(); $("whatOther").placeholder = "Type something first"; return; }
+    pickWhat(v);
+  });
+  const timeGroups = { Morning: ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"], Afternoon: ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"], Evening: ["6:00 PM", "7:00 PM"] };
+  Object.entries(timeGroups).forEach(([part, times]) => {
+    $("timeChoices").insertAdjacentHTML("beforeend", `<div class="part">${part}</div>`);
+    times.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "plain";
+      b.textContent = t;
+      b.addEventListener("click", () => {
+        newPlan.time = t;
+        $("acWhen").textContent = `${longDate(newPlan.date)} at ${t}`;
+        $("acWhat").textContent = newPlan.what;
+        go("addConfirm");
+      });
+      $("timeChoices").appendChild(b);
+    });
+  });
+  $("addPlanBtn").addEventListener("click", () => {
+    newPlan = { date: new Date(picked) };
+    $("whatOther").value = "";
+    $("addForDay").textContent = "(" + longDate(picked) + ")";
+    go("addWhat");
+  });
+  $("addYes").addEventListener("click", () => {
+    const d = newPlan.date;
+    events.push({ y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), date: d, time: newPlan.time, what: newPlan.what, where: "", mine: true, id: Date.now() });
+    savePlans();
+    renderCalendar();
+    go("calendar");
+  });
+  $("rmYes").addEventListener("click", () => {
+    events.splice(events.indexOf(removing), 1);
+    savePlans();
+    renderCalendar();
+    go("calendar");
+  });
   function shiftMonth(by) {
     viewMonth += by;
     if (viewMonth < 0) { viewMonth = 11; viewYear--; }
@@ -521,15 +686,18 @@
   const tts = window.speechSynthesis;
   const txt = id => $(id).textContent.trim();
   const screenWords = {
-    home: () => `Hello Margaret. Today is ${today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}. What would you like to do? Call Family. My Calendar. Messages, ${txt("unreadHint")}. Or Share a Photo.`,
+    home: () => {
+      const plans = plansOn(today);
+      return `Hello Margaret. Today is ${longDate(today)}. ` + (plans.length ? `Today you have: ` + plans.map(ev => `${ev.what} at ${ev.time}.`).join(" ") : "You have nothing planned today.") + ` What would you like to do? Call Family. My Calendar. Messages, ${txt("unreadHint")}. Or Share a Photo.`;
+    },
     family: () => "Who would you like to call? " + family.map(p => `${p.name}, ${p.relation.toLowerCase()}.`).join(" "),
     confirmCall: () => `${txt("callQuestion")} ${txt("callRelation")}. Tap Yes, call. Or tap No, go back.`,
     inCall: () => `${txt("inCallName")}. ${txt("inCallStatus")}`,
     calendar: () => {
-      const plans = events.filter(ev => dayKey(ev.date) === dayKey(picked));
+      const plans = plansOn(picked);
       const day = dayKey(picked) === dayKey(today) ? "Today" : `On ${longDate(picked)}`;
       return `Today is ${longDate(today)}. ` + (plans.length
-        ? `${day} you have ${plans.length} plan${plans.length > 1 ? "s" : ""}. ` + plans.map(ev => `At ${ev.time}, ${ev.what}. ${ev.where}.`).join(" ")
+        ? `${day} you have ${plans.length} plan${plans.length > 1 ? "s" : ""}. ` + plans.map(ev => `At ${ev.time}, ${ev.what}.${ev.where ? " " + ev.where + "." : ""}`).join(" ")
         : `${day} you have nothing planned.`);
     },
     messages: () => `You have ${messages.length} messages. ` + messages.map(m => `From ${m.from}${m.unread ? ", new" : ""}.`).join(" ") + " Tap one to read it.",
@@ -538,6 +706,10 @@
     photoWho: () => `Step 2 of 2. Who should get ${chosenPhoto.name}? ` + family.map(p => p.name + ".").join(" "),
     photoConfirm: () => `${txt("pcQuestion")} Tap Yes, send it. Or tap No, go back.`,
     done: () => txt("doneText"),
+    addWhat: () => `Step 1 of 3. What is the plan, for ${longDate(newPlan.date)}? ` + whatPresets.map(w => w.replace(/^\S+\s/, "") + ".").join(" ") + " Or type it in the box.",
+    addTime: () => `Step 2 of 3. What time is ${newPlan.what}? Morning, afternoon, or evening. Tap a time.`,
+    addConfirm: () => `Step 3 of 3. ${newPlan.what}, on ${txt("acWhen")}. Is this right? Tap Yes, add it. Or No, go back.`,
+    removeConfirm: () => `${txt("rmQuestion")} ${txt("rmWhen")}. Tap Yes, remove it. Or No, keep it.`,
   };
   function setSpeaking(on) {
     $("speakBtn").classList.toggle("on", on);

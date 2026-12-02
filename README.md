@@ -6,8 +6,9 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 
 ## What she can do
 
+- **Home screen** – a "Today is Wednesday, December 2" box at the top lists today's plans, so she sees her day without opening anything. Tapping it opens the calendar.
 1. **Call Family** – tap a person, then confirm "Yes, call".
-2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar with today highlighted, and dots on days with plans. Tap any day to see its plans; arrows move between months.
+2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar with today highlighted, and dots on days with plans. Tap any day to see its plans; arrows move between months. **Add a plan** in 3 steps: pick what it is (Doctor, Lunch, Family visit… or type it), pick a time from big buttons grouped by morning, afternoon and evening, then confirm "Yes, add it". Plans she adds are saved on her phone (in the browser) and can be removed, with an "Are you sure?" first.
 3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
 4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
 
@@ -24,6 +25,8 @@ Every screen also has a big **🔊 Read aloud** button at the top. It reads that
 - **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and a big "Go to today" button brings her back if she wanders to another month.
 - **Family shown by name and relationship** ("Rosalind – Your daughter"), not phone numbers.
 - **Step-by-step photo sharing** ("Step 1 of 2") so she always knows how far along she is.
+- **Today's plans right on the home screen**, so the most important thing she needs each morning takes zero taps.
+- **Adding a plan uses buttons, not typing.** Picking from big choices is easier than typing on a small keyboard, and the 3 steps are numbered so she knows how far along she is.
 - **Read aloud on every screen.** If her eyes are tired, the phone can read the date, her plans and her messages to her. The button is always in the same place.
 - **High contrast colors** that are easy to read for older eyes.
 
