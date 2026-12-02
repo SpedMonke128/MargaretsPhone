@@ -154,26 +154,59 @@
   .preview .pic { font-size: 44px; }
 
   /* Calendar */
-  .today-line { background: var(--cal); color: #fff; border-radius: 14px; padding: 8px 12px; text-align: center; font-size: 21px; flex-shrink: 0; }
-  .today-line strong { font-size: 23px; }
-  .month-nav { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; flex-shrink: 0; }
-  .month-nav button { min-height: 50px; padding: 0; justify-content: center; }
-  .month-nav h2 { margin: 0; text-align: center; font-size: 25px; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(40px, 1fr); gap: 4px; flex: 1; min-height: 0; }
-  .cal-grid .dow { align-self: end; }
-  .cal-grid .dow { text-align: center; font-size: 16px; font-weight: 700; color: var(--muted); }
-  .cal-grid button {
-    min-height: 40px; padding: 0; justify-content: center; flex-direction: column; gap: 0;
-    background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; font-size: 20px;
+  .today-line {
+    background: #e6eefa; color: var(--cal); border: 3px solid #b9cdee; border-radius: 14px;
+    padding: 6px 12px; text-align: center; font-size: 20px; flex-shrink: 0;
+    min-height: 0; display: block; font-weight: 400;
   }
-  .cal-grid button.has::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--photo); }
-  .cal-grid button.is-today { background: var(--cal); color: #fff; border-color: var(--cal); }
-  .cal-grid button.picked { outline: 4px solid #f2c200; outline-offset: -2px; }
-  .day-box { flex: 0 1 auto; min-height: 90px; max-height: 40%; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .today-line strong { font-size: 22px; }
+  .month-card {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    background: #fff; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 0 #e4ddcf, 0 6px 18px rgba(60,45,20,.12);
+  }
+  .month-head {
+    display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 6px;
+    background: linear-gradient(180deg, #2a6cc0, var(--cal)); color: #fff; padding: 8px; flex-shrink: 0;
+  }
+  .month-head button {
+    min-height: 50px; padding: 0; justify-content: center; border-radius: 50%; width: 50px;
+    background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); font-size: 22px;
+  }
+  .month-head h2 { margin: 0; text-align: center; font-size: 26px; line-height: 1.05; }
+  .month-head h2 small { display: block; font-size: 17px; font-weight: 400; opacity: .9; }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto; grid-auto-rows: minmax(38px, 1fr);
+    gap: 4px; flex: 1; min-height: 0; padding: 6px 8px 8px;
+  }
+  .cal-grid .dow { text-align: center; font-size: 16px; font-weight: 700; color: var(--muted); padding: 2px 0 4px; border-bottom: 2px solid var(--line); margin-bottom: 2px; }
+  .cal-grid .dow.wk { color: var(--photo); }
+  .cal-grid .other { display: grid; place-items: center; font-size: 18px; color: #c9c2b4; }
+  .cal-grid button {
+    min-height: 38px; padding: 0; justify-content: center; flex-direction: column; gap: 2px;
+    background: #f7f4ee; color: var(--ink); border: 0; border-radius: 12px; font-size: 21px;
+  }
+  .cal-grid button.wk { background: #fbf1e7; }
+  .cal-grid button.past { color: #8d877c; font-weight: 400; }
+  .cal-grid .dots { display: flex; gap: 3px; height: 8px; }
+  .cal-grid .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--photo); }
+  .cal-grid button.is-today { background: var(--cal); color: #fff; box-shadow: 0 3px 8px rgba(31,95,168,.4); }
+  .cal-grid button.is-today .dots i { background: #ffd27a; }
+  .cal-grid button.picked:not(.is-today) { background: #ffe9a6; box-shadow: inset 0 0 0 3px #e0a800; }
+  .cal-grid button.is-today.picked { box-shadow: 0 0 0 3px #f2c200, 0 3px 8px rgba(31,95,168,.4); }
+  .day-box {
+    flex: 0 1 auto; min-height: 88px; max-height: 38%; overflow-y: auto; padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 6px; border-left: 8px solid var(--photo);
+  }
   .day-head { font-size: 21px; font-weight: 700; }
-  .plan { display: flex; align-items: center; gap: 8px; font-size: 20px; }
-  .plan b { color: var(--cal); white-space: nowrap; }
+  .plan { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+  .plan b {
+    background: #e6eefa; color: var(--cal); white-space: nowrap; font-size: 17px;
+    padding: 3px 9px; border-radius: 999px; min-width: 92px; text-align: center;
+  }
   .plan span { flex: 1; }
+  .plan.none span { color: var(--muted); }
   .rm { background: #fff; color: var(--no); border: 3px solid var(--no); width: auto; min-height: 44px;
         padding: 0 10px; font-size: 16px; flex-shrink: 0; }
 
@@ -248,20 +281,21 @@
 
     <!-- CALENDAR -->
     <section class="screen" id="calendar" aria-label="Calendar">
-      <div class="today-line" id="todayBox"></div>
-      <div class="month-nav">
-        <button class="plain" id="prevMonth" aria-label="Previous month"><span class="big">◀</span></button>
-        <h2 id="monthName"></h2>
-        <button class="plain" id="nextMonth" aria-label="Next month"><span class="big">▶</span></button>
+      <button class="today-line" id="todayBox" aria-label="Today. Tap to show today on the calendar"></button>
+      <div class="month-card">
+        <div class="month-head">
+          <button id="prevMonth" aria-label="Previous month">◀</button>
+          <h2 id="monthName"></h2>
+          <button id="nextMonth" aria-label="Next month">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid"></div>
       </div>
-      <div class="cal-grid" id="calGrid" role="grid"></div>
       <div class="card day-box">
         <div class="day-head" id="dayTitle"></div>
         <div id="calList" style="display:flex;flex-direction:column;gap:4px"></div>
       </div>
       <div class="row">
         <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
-        <button class="cal" id="backToToday" hidden><span class="big">Today</span></button>
         <button class="cal" id="addPlanBtn"><span class="big" id="addPlanLabel">➕ Add plan</span></button>
       </div>
     </section>
@@ -474,36 +508,43 @@
   let viewYear = today.getFullYear(), viewMonth = today.getMonth(), picked = new Date(today);
   const longDate = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
-  $("todayBox").innerHTML = `Today is <strong>${today.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</strong>`;
+  const todayText = `📅 Today is <strong>${today.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</strong>`;
 
   function renderCalendar() {
-    $("monthName").textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const first = new Date(viewYear, viewMonth, 1);
+    $("monthName").innerHTML = `${first.toLocaleDateString(undefined, { month: "long" })}<small>${viewYear}</small>`;
     const grid = $("calGrid");
-    grid.innerHTML = ["S","M","T","W","T","F","S"].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join("");
-    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    grid.innerHTML = ["S","M","T","W","T","F","S"].map((d, i) => `<div class="dow${i === 0 || i === 6 ? " wk" : ""}" aria-hidden="true">${d}</div>`).join("");
+    const firstDow = first.getDay();
     const days = new Date(viewYear, viewMonth + 1, 0).getDate();
-    for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement("div"));
+    const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+    // Faded days from the months before and after, so the grid has no holes
+    for (let i = firstDow - 1; i >= 0; i--) grid.insertAdjacentHTML("beforeend", `<div class="other" aria-hidden="true">${prevDays - i}</div>`);
     for (let n = 1; n <= days; n++) {
       const d = new Date(viewYear, viewMonth, n);
       const b = document.createElement("button");
-      b.textContent = n;
       const k = dayKey(d);
       const count = plansOn(d).length;
-      if (count) b.classList.add("has");
+      b.innerHTML = `<span>${n}</span><span class="dots">${"<i></i>".repeat(Math.min(count, 3))}</span>`;
+      if (d.getDay() === 0 || d.getDay() === 6) b.classList.add("wk");
+      if (d < today) b.classList.add("past");
       if (k === dayKey(today)) b.classList.add("is-today");
       if (k === dayKey(picked)) b.classList.add("picked");
       b.setAttribute("aria-label", longDate(d) + (k === dayKey(today) ? ", today" : "") + (count ? `, ${count} plan${count > 1 ? "s" : ""}` : ""));
       b.addEventListener("click", () => { picked = d; renderCalendar(); });
       grid.appendChild(b);
     }
-    $("backToToday").hidden = viewYear === today.getFullYear() && viewMonth === today.getMonth() && dayKey(picked) === dayKey(today);
+    const trailing = (7 - (firstDow + days) % 7) % 7;
+    for (let n = 1; n <= trailing; n++) grid.insertAdjacentHTML("beforeend", `<div class="other" aria-hidden="true">${n}</div>`);
+    const away = dayKey(picked) !== dayKey(today);
+    $("todayBox").innerHTML = away ? `📅 <strong>Tap here to go back to today</strong>` : todayText;
     renderDay();
   }
   function renderDay() {
     const isToday = dayKey(picked) === dayKey(today);
     $("dayTitle").textContent = isToday ? "Today's plans" : longDate(picked);
     const list = plansOn(picked);
-    $("calList").innerHTML = list.length ? "" : '<div class="plan"><span>Nothing planned.</span></div>';
+    $("calList").innerHTML = list.length ? "" : '<div class="plan none"><span>Nothing planned. Tap “Add plan” to add one.</span></div>';
     list.forEach(ev => {
       const c = document.createElement("div");
       c.className = "plan";
@@ -606,7 +647,7 @@
   }
   $("prevMonth").addEventListener("click", () => shiftMonth(-1));
   $("nextMonth").addEventListener("click", () => shiftMonth(1));
-  $("backToToday").addEventListener("click", () => {
+  $("todayBox").addEventListener("click", () => {
     viewYear = today.getFullYear(); viewMonth = today.getMonth(); picked = new Date(today); renderCalendar();
   });
   renderCalendar();

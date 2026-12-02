@@ -9,7 +9,7 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 **Home screen** – a "Today is Wednesday, December 2" box at the top lists today's plans, so she sees her day without opening anything. Tapping it opens the calendar.
 
 1. **Call Family** – tap a person, then confirm "Yes, call".
-2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar with today highlighted, and dots on days with plans. Tap any day to see its plans; arrows move between months. **Add a plan** in 3 steps: pick what it is (Doctor, Lunch, Family visit… or type it), pick a time from big buttons grouped by morning, afternoon and evening, then confirm "Yes, add it". Plans she adds are saved on her phone (in the browser) and can be removed, with an "Are you sure?" first.
+2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar (with a blue header, weekends tinted, past days faded) where today is filled in blue and each plan shows as a dot under the day. Tap any day to see its plans; arrows move between months. **Add a plan** in 3 steps: pick what it is (Doctor, Lunch, Family visit… or type it), pick a time from big buttons grouped by morning, afternoon and evening, then confirm "Yes, add it". Plans she adds are saved on her phone (in the browser) and can be removed, with an "Are you sure?" first.
 3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
 4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
 
@@ -24,7 +24,7 @@ Every screen also has a big **🔊 Read aloud** button at the top. It reads that
 - **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
 - **Every screen fits on the phone with nothing to scroll**, and the buttons stretch to fill the space, so nothing is hidden below the edge.
 - **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
-- **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and a big "Go to today" button brings her back if she wanders to another month.
+- **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and tapping the "Today is…" bar brings her back if she wanders to another month.
 - **Family shown by name and relationship** ("Rosalind – Your daughter"), not phone numbers.
 - **Step-by-step photo sharing** ("Step 1 of 2") so she always knows how far along she is.
 - **Today's plans right on the home screen**, so the most important thing she needs each morning takes zero taps.
