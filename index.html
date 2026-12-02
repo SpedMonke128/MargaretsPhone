@@ -222,6 +222,19 @@
                grid-template-rows: auto 1fr auto 1fr 1fr auto 1fr; }
   .time-grid button { min-height: 50px; padding: 0; justify-content: center; text-align: center; font-size: 22px; border-width: 3px; }
   .time-grid .part { grid-column: 1 / -1; font-size: 18px; font-weight: 700; color: var(--muted); align-self: end; }
+  .chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #f7f4ee; }
+  .bubble { max-width: 85%; padding: 8px 12px; border-radius: 16px; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
+  .bubble small { display: block; font-size: 15px; color: var(--muted); margin-bottom: 2px; }
+  .them { align-self: flex-start; background: #fff; border: 2px solid var(--line); border-bottom-left-radius: 4px; }
+  .me { align-self: flex-end; background: var(--msg); color: #fff; border-bottom-right-radius: 4px; }
+  .me small { color: #eadcf3; text-align: right; }
+  .preview-txt { display: block; font-size: 18px; font-weight: 400; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  textarea {
+    font: inherit; font-size: 24px; flex: 1; min-height: 120px; width: 100%; resize: none;
+    padding: 12px 14px; border: 4px solid var(--msg); border-radius: var(--radius); background: #fff;
+  }
+  textarea:focus { outline: 5px solid #f2c200; }
+  #micBtn.on { background: #ffe9a6; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -302,24 +315,45 @@
 
     <!-- MESSAGES -->
     <section class="screen" id="messages" aria-label="Messages">
-      <p class="help">Tap a message to read it.</p>
+      <p class="help">Tap a name to see all your messages.</p>
       <div id="msgList" class="fill"></div>
       <button class="home-btn c" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
 
     <!-- READ MESSAGE -->
     <section class="screen" id="readMsg" aria-label="Read message">
-      <div class="card grow">
-        <h2 id="readFrom"></h2>
-        <p class="msg-body" id="readBody"></p>
-      </div>
+      <div class="card chat" id="chat" aria-live="polite"></div>
       <div id="replySent" class="banner" hidden></div>
       <p class="help" id="replyHelp">Send a quick reply:</p>
-      <div class="fill" id="quickReplies" style="flex:0 0 auto;grid-auto-rows:60px"></div>
+      <div class="fill two" id="quickReplies" style="flex:0 0 auto;grid-auto-rows:60px">
+        <button class="plain c" id="writeOwn" style="order:9;border-color:var(--msg);color:var(--msg);padding:4px"><span class="big" style="font-size:21px">✏️ Write my own</span></button>
+      </div>
       <div class="row">
         <button class="plain" data-go="messages"><span class="big">← Back</span></button>
         <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
       </div>
+    </section>
+
+    <!-- WRITE A REPLY -->
+    <section class="screen" id="writeReply" aria-label="Write a reply">
+      <label class="help" for="replyText">Write your message to <strong id="writeTo"></strong>:</label>
+      <textarea id="replyText" maxlength="300" placeholder="Type your message here"></textarea>
+      <p class="help" id="writeNote" hidden></p>
+      <button class="plain c" id="micBtn" hidden style="min-height:60px"><span class="big" style="font-size:24px" id="micLabel">🎤 Say it instead</span></button>
+      <div class="row">
+        <button class="plain" data-go="readMsg"><span class="big">✕ Cancel</span></button>
+        <button class="msg" id="writeSend"><span class="big">Send ›</span></button>
+      </div>
+    </section>
+
+    <!-- CONFIRM REPLY -->
+    <section class="screen" id="replyConfirm" aria-label="Check your message">
+      <div class="card grow confirm-box">
+        <h2 id="rcQuestion"></h2>
+        <p class="msg-body" id="rcText" style="overflow-wrap:anywhere"></p>
+      </div>
+      <button class="msg c" id="rcYes" style="min-height:84px"><span class="big">Yes, send it</span></button>
+      <button class="plain c" data-go="writeReply" style="min-height:84px"><span class="big">No, change it</span></button>
     </section>
 
     <!-- PHOTOS: PICK -->
@@ -416,12 +450,29 @@
     { in: 23, time: "12:00 PM", what: "Family dinner",         where: "Rosalind's house" },
   ];
 
+  // Each conversation keeps every message, oldest first. me: true = sent by Margaret.
   const messages = [
-    { from: "Juniper",    text: "Hi Grandma! I got an A on my science project! Love you 💜", unread: true },
-    { from: "Rosalind",   text: "Mom, I'll pick you up at 11:30 for our lunch date.",       unread: true },
-    { from: "Desmond", text: "Don't forget Felix's birthday party at 3. See you there!",   unread: false },
+    { from: "Juniper", unread: true, items: [
+      { when: "Monday", text: "Grandma, can you send me a picture of Whiskers? 🐈" },
+      { when: "Monday", me: true, text: "❤️ Love you!" },
+      { when: "Today, 9:12 AM", text: "Hi Grandma! I got an A on my science project! Love you 💜" },
+    ]},
+    { from: "Rosalind", unread: true, items: [
+      { when: "Yesterday", text: "How did you sleep, Mom?" },
+      { when: "Yesterday", me: true, text: "Very well, thank you dear." },
+      { when: "Today, 8:40 AM", text: "Mom, I'll pick you up at 11:30 for our lunch date." },
+    ]},
+    { from: "Desmond", unread: false, items: [
+      { when: "Sunday", me: true, text: "📞 Please call me" },
+      { when: "Sunday", text: "Sorry I missed you, Mom. I'll call tonight." },
+      { when: "Yesterday", text: "Don't forget Felix's birthday party at 3. See you there!" },
+    ]},
+    { from: "Felix", unread: false, items: [
+      { when: "Last week", text: "Thanks for the birthday card Grandma!! 🎉" },
+      { when: "Last week", me: true, text: "👍 Okay, thank you!" },
+    ]},
   ];
-  const replies = ["❤️ Love you!", "👍 Okay, thank you!", "📞 Please call me"];
+  const replies = ["❤️ Love you!", "👍 Okay, thanks!", "📞 Please call me"];
 
   const photos = [
     { pic: "🌷", name: "My tulips" },
@@ -434,7 +485,7 @@
   const titles = {
     home: "Hello, Margaret", family: "Call Family", confirmCall: "Call Family",
     inCall: "Calling", calendar: "My Calendar", messages: "Messages",
-    readMsg: "Messages", photos: "Share a Photo", photoWho: "Share a Photo",
+    readMsg: "Messages", writeReply: "Write a Reply", replyConfirm: "Write a Reply", photos: "Share a Photo", photoWho: "Share a Photo",
     photoConfirm: "Share a Photo", done: "All done",
     addWhat: "Add a Plan", addTime: "Add a Plan", addConfirm: "Add a Plan", removeConfirm: "Remove a Plan"
   };
@@ -654,38 +705,118 @@
 
   // ---- Messages ----
   let reading = null;
+  const lastFromThem = c => [...c.items].reverse().find(i => !i.me) || c.items[c.items.length - 1];
   function renderMessages() {
     $("msgList").innerHTML = "";
     messages.forEach(m => {
       const p = family.find(f => f.name === m.from);
       const b = personButton(p, m.from, () => openMessage(m));
+      const last = m.items[m.items.length - 1];
+      const sub = b.querySelector(".sub");
+      sub.className = "preview-txt";
+      sub.textContent = (last.me ? "You: " : "") + last.text;
       if (m.unread) b.querySelector(".big").insertAdjacentHTML("afterend", '<span class="unread">NEW</span>');
       $("msgList").appendChild(b);
     });
     const n = messages.filter(m => m.unread).length;
     $("unreadHint").textContent = n ? `${n} new` : "No new messages";
   }
+  function renderChat() {
+    const box = $("chat");
+    box.innerHTML = "";
+    reading.items.forEach(i => {
+      const d = document.createElement("div");
+      d.className = "bubble " + (i.me ? "me" : "them");
+      d.innerHTML = "<small></small><span></span>";
+      d.querySelector("small").textContent = (i.me ? "You" : reading.from) + " · " + i.when;
+      d.querySelector("span").textContent = i.text;
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
   function openMessage(m) {
     reading = m;
     m.unread = false;
     renderMessages();
-    $("readFrom").textContent = `From ${m.from}`;
-    $("readBody").textContent = m.text;
+    titles.readMsg = m.from;
     $("replySent").hidden = true;
     $("replyHelp").hidden = false;
     go("readMsg");
+    renderChat();
   }
   replies.forEach(r => {
     const b = document.createElement("button");
     b.className = "msg c";
-    b.innerHTML = `<span class="big" style="font-size:24px">${r}</span>`;
+    b.style.padding = "4px";
+    b.innerHTML = `<span class="big" style="font-size:21px">${r}</span>`;
     b.addEventListener("click", () => {
-      $("replySent").textContent = `Sent to ${reading.from}: "${r}"`;
-      $("replySent").hidden = false;
-      $("replyHelp").hidden = true;
+      showSent(r);
     });
     $("quickReplies").appendChild(b);
   });
+
+  // ---- Write my own reply ----
+  function showSent(text) {
+    reading.items.push({ me: true, when: "Just now", text });
+    renderMessages();
+    renderChat();
+    $("replySent").textContent = `✔ Sent to ${reading.from}`;
+    $("replySent").hidden = false;
+    $("replyHelp").hidden = true;
+    $("chat").scrollTop = $("chat").scrollHeight;
+  }
+  $("writeOwn").addEventListener("click", () => {
+    $("writeTo").textContent = reading.from;
+    $("replyText").value = "";
+    $("writeNote").hidden = true;
+    go("writeReply");
+    $("replyText").focus();
+  });
+  $("writeSend").addEventListener("click", () => {
+    const t = $("replyText").value.trim();
+    if (!t) {
+      $("writeNote").textContent = "Type or say a message first.";
+      $("writeNote").hidden = false;
+      $("replyText").focus();
+      return;
+    }
+    $("rcQuestion").textContent = `Send this to ${reading.from}?`;
+    $("rcText").textContent = `"${t}"`;
+    go("replyConfirm");
+  });
+  $("rcYes").addEventListener("click", () => {
+    go("readMsg");
+    showSent($("replyText").value.trim());
+  });
+
+  // Voice typing, where the browser supports it (Chrome, Edge, Safari)
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (Rec) {
+    $("micBtn").hidden = false;
+    let rec = null;
+    const micOff = () => { $("micBtn").classList.remove("on"); $("micLabel").textContent = "🎤 Say it instead"; rec = null; };
+    $("micBtn").addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      try {
+        rec = new Rec();
+        rec.lang = navigator.language || "en-US";
+        rec.interimResults = false;
+        const before = $("replyText").value.trim();
+        rec.onresult = e => {
+          const said = Array.from(e.results).map(r => r[0].transcript).join(" ");
+          $("replyText").value = (before ? before + " " : "") + said;
+        };
+        rec.onerror = () => {
+          $("writeNote").textContent = "Sorry, the microphone isn't available. Please type instead.";
+          $("writeNote").hidden = false;
+        };
+        rec.onend = micOff;
+        rec.start();
+        $("micBtn").classList.add("on");
+        $("micLabel").textContent = "⏹ Listening… tap to stop";
+      } catch (err) { micOff(); }
+    });
+  }
   renderMessages();
 
   // ---- Photos ----
@@ -734,8 +865,10 @@
         ? `${day} you have ${plans.length} plan${plans.length > 1 ? "s" : ""}. ` + plans.map(ev => `At ${ev.time}, ${ev.what}.${ev.where ? " " + ev.where + "." : ""}`).join(" ")
         : `${day} you have nothing planned.`);
     },
-    messages: () => `You have ${messages.length} messages. ` + messages.map(m => `From ${m.from}${m.unread ? ", new" : ""}.`).join(" ") + " Tap one to read it.",
-    readMsg: () => `Message from ${reading.from}. ${reading.text}`,
+    messages: () => `You have ${messages.length} messages. ` + messages.map(m => `${m.from}${m.unread ? ", new message" : ""}: ${m.items[m.items.length - 1].text}.`).join(" ") + " Tap one to read it.",
+    readMsg: () => `Your messages with ${reading.from}. ` + reading.items.map(i => `${i.when}, ${i.me ? "you said" : reading.from + " said"}: ${i.text}.`).join(" ") + " To answer, tap a quick reply, or tap Write my own.",
+    writeReply: () => { const t = $("replyText").value.trim(); return `Write your message to ${reading.from}. ` + (t ? `So far you wrote: ${t}. Tap Send when you are ready.` : "Type your message in the box, then tap Send."); },
+    replyConfirm: () => `${txt("rcQuestion")} ${txt("rcText")}. Tap Yes, send it. Or No, change it.`,
     photos: () => "Step 1 of 2. Tap the photo you want to share. " + photos.map(ph => ph.name + ".").join(" "),
     photoWho: () => `Step 2 of 2. Who should get ${chosenPhoto.name}? ` + family.map(p => p.name + ".").join(" "),
     photoConfirm: () => `${txt("pcQuestion")} Tap Yes, send it. Or tap No, go back.`,

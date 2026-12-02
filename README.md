@@ -10,7 +10,7 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 
 1. **Call Family** – tap a person, then confirm "Yes, call".
 2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar (with a blue header, weekends tinted, past days faded) where today is filled in blue and each plan shows as a dot under the day. Tap any day to see its plans; arrows move between months. **Add a plan** in 3 steps: pick what it is (Doctor, Lunch, Family visit… or type it), pick a time from big buttons grouped by morning, afternoon and evening, then confirm "Yes, add it". Plans she adds are saved on her phone (in the browser) and can be removed, with an "Are you sure?" first.
-3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
+3. **Messages** – one big button per family member, with a preview of the latest message and a NEW tag. Tapping a name opens the whole conversation (her messages on the right in purple, theirs on the left, each with when it was sent). She can send a one-tap reply ("Love you!", "Okay, thanks!", "Please call me") or tap **Write my own** to type a longer message, or say it with the microphone button. Every written message asks "Send this to Juniper?" before it goes.
 4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
 
 Every screen also has a big **🔊 Read aloud** button at the top. It reads that screen out loud in a slow, clear voice: today's date, her plans, a message, or what each choice does. Tap it again to stop.
