@@ -11,6 +11,8 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
 4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
 
+Every screen also has a big **🔊 Read aloud** button at the top. It reads that screen out loud in a slow, clear voice: today's date, her plans, a message, or what each choice does. Tap it again to stop.
+
 ## How the design helps Margaret
 
 - **Only four big buttons on the home screen.** Each one matches a task she actually does, so there is nothing extra to get lost in.
@@ -20,8 +22,9 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 - **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
 - **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
 - **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and a big "Go to today" button brings her back if she wanders to another month.
-- **Family shown by name and relationship** ("Susan – Your daughter"), not phone numbers.
+- **Family shown by name and relationship** ("Rosalind – Your daughter"), not phone numbers.
 - **Step-by-step photo sharing** ("Step 1 of 2") so she always knows how far along she is.
+- **Read aloud on every screen.** If her eyes are tired, the phone can read the date, her plans and her messages to her. The button is always in the same place.
 - **High contrast colors** that are easy to read for older eyes.
 
 The family members, messages, and calendar are made up for this prototype.

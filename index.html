@@ -159,6 +159,13 @@
   .key-today, .key-dot { display: inline-block; vertical-align: middle; }
   .key-today { width: 22px; height: 22px; background: var(--cal); border-radius: 6px; }
   .key-dot { width: 12px; height: 12px; background: var(--photo); border-radius: 50%; margin-left: 8px; }
+  .speak {
+    background: #fff; color: var(--ink); border: 4px solid var(--ink);
+    min-height: 68px; margin-top: 12px; justify-content: center; padding: 8px 16px;
+  }
+  .speak .icon { font-size: 36px; width: auto; }
+  .speak .big { font-size: 28px; }
+  .speak.on { background: #f2c200; }
   [hidden] { display: none !important; }
   .sr { position: absolute; left: -9999px; }
 </style>
@@ -168,6 +175,7 @@
   <header>
     <div class="clock" id="clock" aria-live="off"></div>
     <h1 id="title">Hello, Margaret</h1>
+    <button class="speak" id="speakBtn" hidden><span class="icon" aria-hidden="true">🔊</span><span class="big" id="speakLabel">Read aloud</span></button>
   </header>
 
   <main>
@@ -298,27 +306,27 @@
 <script>
   // Made-up family for the prototype. No real personal data.
   const family = [
-    { name: "Susan",  relation: "Your daughter",       color: "#1e7d3a" },
-    { name: "Michael", relation: "Your son",           color: "#1f5fa8" },
-    { name: "Lily",   relation: "Your granddaughter",  color: "#7a3fa0" },
-    { name: "Jack",   relation: "Your grandson",       color: "#b8550f" },
+    { name: "Rosalind",  relation: "Your daughter",       color: "#1e7d3a" },
+    { name: "Desmond", relation: "Your son",           color: "#1f5fa8" },
+    { name: "Juniper",   relation: "Your granddaughter",  color: "#7a3fa0" },
+    { name: "Felix",   relation: "Your grandson",       color: "#b8550f" },
   ];
 
   const events = [
     // "in" = days from today, so the sample plans always line up with the real date
     { in: 0,  time: "2:00 PM",  what: "Doctor visit",          where: "Dr. Patel, Main Street Clinic" },
-    { in: 0,  time: "6:00 PM",  what: "Video call with Lily",  where: "She will call you" },
-    { in: 2,  time: "11:00 AM", what: "Lunch with Susan",      where: "Rosie's Café" },
-    { in: 4,  time: "3:00 PM",  what: "Jack's birthday party", where: "Michael's house" },
+    { in: 0,  time: "6:00 PM",  what: "Video call with Juniper",  where: "She will call you" },
+    { in: 2,  time: "11:00 AM", what: "Lunch with Rosalind",      where: "Rosie's Café" },
+    { in: 4,  time: "3:00 PM",  what: "Felix's birthday party", where: "Desmond's house" },
     { in: 9,  time: "10:00 AM", what: "Hair appointment",      where: "Bella's Salon" },
     { in: 15, time: "1:00 PM",  what: "Card club",             where: "Community center" },
-    { in: 23, time: "12:00 PM", what: "Family dinner",         where: "Susan's house" },
+    { in: 23, time: "12:00 PM", what: "Family dinner",         where: "Rosalind's house" },
   ];
 
   const messages = [
-    { from: "Lily",    text: "Hi Grandma! I got an A on my science project! Love you 💜", unread: true },
-    { from: "Susan",   text: "Mom, I'll pick you up at 11:30 on Friday for lunch.",       unread: true },
-    { from: "Michael", text: "Don't forget Jack's party on Sunday at 3. See you there!",   unread: false },
+    { from: "Juniper",    text: "Hi Grandma! I got an A on my science project! Love you 💜", unread: true },
+    { from: "Rosalind",   text: "Mom, I'll pick you up at 11:30 for our lunch date.",       unread: true },
+    { from: "Desmond", text: "Don't forget Felix's birthday party at 3. See you there!",   unread: false },
   ];
   const replies = ["❤️ Love you!", "👍 Okay, thank you!", "📞 Please call me"];
 
@@ -338,6 +346,8 @@
   };
 
   function go(id) {
+    stopSpeaking();
+    current = id;
     document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
     $("title").textContent = titles[id] || "";
     window.scrollTo(0, 0);
@@ -505,6 +515,48 @@
     $("doneText").textContent = `✔ Photo sent to ${chosenPerson.name}!`;
     go("done");
   });
+
+  // ---- Read aloud (text to speech) ----
+  let current = "home";
+  const tts = window.speechSynthesis;
+  const txt = id => $(id).textContent.trim();
+  const screenWords = {
+    home: () => `Hello Margaret. Today is ${today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}. What would you like to do? Call Family. My Calendar. Messages, ${txt("unreadHint")}. Or Share a Photo.`,
+    family: () => "Who would you like to call? " + family.map(p => `${p.name}, ${p.relation.toLowerCase()}.`).join(" "),
+    confirmCall: () => `${txt("callQuestion")} ${txt("callRelation")}. Tap Yes, call. Or tap No, go back.`,
+    inCall: () => `${txt("inCallName")}. ${txt("inCallStatus")}`,
+    calendar: () => {
+      const plans = events.filter(ev => dayKey(ev.date) === dayKey(picked));
+      const day = dayKey(picked) === dayKey(today) ? "Today" : `On ${longDate(picked)}`;
+      return `Today is ${longDate(today)}. ` + (plans.length
+        ? `${day} you have ${plans.length} plan${plans.length > 1 ? "s" : ""}. ` + plans.map(ev => `At ${ev.time}, ${ev.what}. ${ev.where}.`).join(" ")
+        : `${day} you have nothing planned.`);
+    },
+    messages: () => `You have ${messages.length} messages. ` + messages.map(m => `From ${m.from}${m.unread ? ", new" : ""}.`).join(" ") + " Tap one to read it.",
+    readMsg: () => `Message from ${reading.from}. ${reading.text}`,
+    photos: () => "Step 1 of 2. Tap the photo you want to share. " + photos.map(ph => ph.name + ".").join(" "),
+    photoWho: () => `Step 2 of 2. Who should get ${chosenPhoto.name}? ` + family.map(p => p.name + ".").join(" "),
+    photoConfirm: () => `${txt("pcQuestion")} Tap Yes, send it. Or tap No, go back.`,
+    done: () => txt("doneText"),
+  };
+  function setSpeaking(on) {
+    $("speakBtn").classList.toggle("on", on);
+    $("speakLabel").textContent = on ? "Stop reading" : "Read aloud";
+  }
+  function stopSpeaking() { if (tts) tts.cancel(); setSpeaking(false); }
+  if (tts && window.SpeechSynthesisUtterance) {
+    $("speakBtn").hidden = false;
+    $("speakBtn").addEventListener("click", () => {
+      if (tts.speaking) { stopSpeaking(); return; }
+      // Leave out emoji so the voice doesn't read their names
+      const words = (screenWords[current] || (() => ""))().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "");
+      const u = new SpeechSynthesisUtterance(words);
+      u.rate = 0.85;
+      u.onend = u.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      tts.speak(u);
+    });
+  }
 
   // ---- Clock ----
   function tick() {
