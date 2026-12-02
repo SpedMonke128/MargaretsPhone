@@ -6,7 +6,8 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 
 ## What she can do
 
-- **Home screen** – a "Today is Wednesday, December 2" box at the top lists today's plans, so she sees her day without opening anything. Tapping it opens the calendar.
+**Home screen** – a "Today is Wednesday, December 2" box at the top lists today's plans, so she sees her day without opening anything. Tapping it opens the calendar.
+
 1. **Call Family** – tap a person, then confirm "Yes, call".
 2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar with today highlighted, and dots on days with plans. Tap any day to see its plans; arrows move between months. **Add a plan** in 3 steps: pick what it is (Doctor, Lunch, Family visit… or type it), pick a time from big buttons grouped by morning, afternoon and evening, then confirm "Yes, add it". Plans she adds are saved on her phone (in the browser) and can be removed, with an "Are you sure?" first.
 3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
