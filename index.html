@@ -136,6 +136,30 @@
     background: #e7f5ea; border: 4px solid var(--call); color: #0f4a21;
     border-radius: var(--radius); padding: 18px; font-weight: 700; text-align: center;
   }
+  .today-box {
+    background: var(--cal); color: #fff; border-radius: var(--radius);
+    padding: 16px 20px; text-align: center; font-size: 24px;
+  }
+  .today-box strong { display: block; font-size: 36px; }
+  .month-nav { display: grid; grid-template-columns: 72px 1fr 72px; gap: 10px; align-items: center; }
+  .month-nav button { min-height: 64px; padding: 0; justify-content: center; }
+  .month-nav h2 { margin: 0; text-align: center; font-size: 30px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-grid .dow { text-align: center; font-size: 18px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+  .cal-grid button {
+    min-height: 52px; padding: 0; justify-content: center; flex-direction: column; gap: 0;
+    background: #fff; color: var(--ink); border: 2px solid #e4ddcf; border-radius: 12px;
+    font-size: 22px; position: relative;
+  }
+  .cal-grid button.has::after {
+    content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--photo); margin-top: 2px;
+  }
+  .cal-grid button.is-today { background: var(--cal); color: #fff; border-color: var(--cal); }
+  .cal-grid button.picked { outline: 4px solid #f2c200; outline-offset: -2px; }
+  .key-today, .key-dot { display: inline-block; vertical-align: middle; }
+  .key-today { width: 22px; height: 22px; background: var(--cal); border-radius: 6px; }
+  .key-dot { width: 12px; height: 12px; background: var(--photo); border-radius: 50%; margin-left: 8px; }
+  [hidden] { display: none !important; }
   .sr { position: absolute; left: -9999px; }
 </style>
 </head>
@@ -201,6 +225,16 @@
 
     <!-- CALENDAR -->
     <section class="screen" id="calendar" aria-label="Calendar">
+      <div class="today-box" id="todayBox"></div>
+      <div class="month-nav">
+        <button class="plain" id="prevMonth" aria-label="Previous month"><span class="big">◀</span></button>
+        <h2 id="monthName"></h2>
+        <button class="plain" id="nextMonth" aria-label="Next month"><span class="big">▶</span></button>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid"></div>
+      <p class="help" style="font-size:20px"><span class="key-today"></span> Today &nbsp; <span class="key-dot"></span> Something planned</p>
+      <button class="cal" id="backToToday" hidden style="justify-content:center"><span class="big">Go to today</span></button>
+      <div class="day-head" id="dayTitle"></div>
       <div id="calList" style="display:flex;flex-direction:column;gap:18px"></div>
       <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
@@ -271,10 +305,14 @@
   ];
 
   const events = [
-    { day: "Today",    time: "2:00 PM",  what: "Doctor visit",          where: "Dr. Patel, Main Street Clinic" },
-    { day: "Today",    time: "6:00 PM",  what: "Video call with Lily",  where: "She will call you" },
-    { day: "Friday",   time: "11:00 AM", what: "Lunch with Susan",      where: "Rosie's Café" },
-    { day: "Sunday",   time: "3:00 PM",  what: "Jack's birthday party", where: "Michael's house" },
+    // "in" = days from today, so the sample plans always line up with the real date
+    { in: 0,  time: "2:00 PM",  what: "Doctor visit",          where: "Dr. Patel, Main Street Clinic" },
+    { in: 0,  time: "6:00 PM",  what: "Video call with Lily",  where: "She will call you" },
+    { in: 2,  time: "11:00 AM", what: "Lunch with Susan",      where: "Rosie's Café" },
+    { in: 4,  time: "3:00 PM",  what: "Jack's birthday party", where: "Michael's house" },
+    { in: 9,  time: "10:00 AM", what: "Hair appointment",      where: "Bella's Salon" },
+    { in: 15, time: "1:00 PM",  what: "Card club",             where: "Community center" },
+    { in: 23, time: "12:00 PM", what: "Family dinner",         where: "Susan's house" },
   ];
 
   const messages = [
@@ -350,20 +388,62 @@
   });
 
   // ---- Calendar ----
-  let lastDay = null;
-  events.forEach(ev => {
-    if (ev.day !== lastDay) {
-      const h = document.createElement("div");
-      h.className = "day-head";
-      h.textContent = ev.day;
-      $("calList").appendChild(h);
-      lastDay = ev.day;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  events.forEach(ev => { const d = new Date(today); d.setDate(d.getDate() + ev.in); ev.date = d; });
+  let viewYear = today.getFullYear(), viewMonth = today.getMonth(), picked = new Date(today);
+  const longDate = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+  $("todayBox").innerHTML = `Today is<strong>${today.toLocaleDateString(undefined, { weekday: "long" })}</strong>${today.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`;
+
+  function renderCalendar() {
+    $("monthName").textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const grid = $("calGrid");
+    grid.innerHTML = ["S","M","T","W","T","F","S"].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join("");
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const days = new Date(viewYear, viewMonth + 1, 0).getDate();
+    for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement("div"));
+    for (let n = 1; n <= days; n++) {
+      const d = new Date(viewYear, viewMonth, n);
+      const b = document.createElement("button");
+      b.textContent = n;
+      const k = dayKey(d);
+      const count = events.filter(ev => dayKey(ev.date) === k).length;
+      if (count) b.classList.add("has");
+      if (k === dayKey(today)) b.classList.add("is-today");
+      if (k === dayKey(picked)) b.classList.add("picked");
+      b.setAttribute("aria-label", longDate(d) + (k === dayKey(today) ? ", today" : "") + (count ? `, ${count} plan${count > 1 ? "s" : ""}` : ""));
+      b.addEventListener("click", () => { picked = d; renderCalendar(); });
+      grid.appendChild(b);
     }
-    const c = document.createElement("div");
-    c.className = "card";
-    c.innerHTML = `<p class="when">${ev.time}</p><h2>${ev.what}</h2><p>${ev.where}</p>`;
-    $("calList").appendChild(c);
+    $("backToToday").hidden = viewYear === today.getFullYear() && viewMonth === today.getMonth() && dayKey(picked) === dayKey(today);
+    renderDay();
+  }
+  function renderDay() {
+    const isToday = dayKey(picked) === dayKey(today);
+    $("dayTitle").textContent = isToday ? "Today's plans" : longDate(picked);
+    const list = events.filter(ev => dayKey(ev.date) === dayKey(picked));
+    $("calList").innerHTML = list.length ? "" : '<div class="card"><p>Nothing planned this day.</p></div>';
+    list.forEach(ev => {
+      const c = document.createElement("div");
+      c.className = "card";
+      c.innerHTML = `<p class="when">${ev.time}</p><h2>${ev.what}</h2><p>${ev.where}</p>`;
+      $("calList").appendChild(c);
+    });
+  }
+  function shiftMonth(by) {
+    viewMonth += by;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    picked = (viewYear === today.getFullYear() && viewMonth === today.getMonth()) ? new Date(today) : new Date(viewYear, viewMonth, 1);
+    renderCalendar();
+  }
+  $("prevMonth").addEventListener("click", () => shiftMonth(-1));
+  $("nextMonth").addEventListener("click", () => shiftMonth(1));
+  $("backToToday").addEventListener("click", () => {
+    viewYear = today.getFullYear(); viewMonth = today.getMonth(); picked = new Date(today); renderCalendar();
   });
+  renderCalendar();
 
   // ---- Messages ----
   let reading = null;

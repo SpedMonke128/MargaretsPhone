@@ -7,7 +7,7 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 ## What she can do
 
 1. **Call Family** – tap a person, then confirm "Yes, call".
-2. **My Calendar** – see today's and upcoming plans in a plain list.
+2. **My Calendar** – a big "Today is Wednesday, December 2" banner, a full month calendar with today highlighted, and dots on days with plans. Tap any day to see its plans; arrows move between months.
 3. **Messages** – read new messages and send a one-tap reply ("Love you!", "Okay, thank you!", "Please call me").
 4. **Share a Photo** – pick a photo, pick who gets it, confirm "Yes, send it".
 
@@ -19,6 +19,7 @@ A simple phone home screen prototype for Margaret, 82, who wants to "reach my fa
 - **"Are you sure?" before anything happens.** Calling or sending a photo always asks first, with a clear "No, go back" option.
 - **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
 - **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
+- **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and a big "Go to today" button brings her back if she wanders to another month.
 - **Family shown by name and relationship** ("Susan – Your daughter"), not phone numbers.
 - **Step-by-step photo sharing** ("Step 1 of 2") so she always knows how far along she is.
 - **High contrast colors** that are easy to read for older eyes.
