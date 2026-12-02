@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margaret's Phone</title>
+<style>
+  :root {
+    --bg: #fdfaf4;
+    --ink: #1b1b1b;
+    --muted: #4a4a4a;
+    --call: #1e7d3a;
+    --cal: #1f5fa8;
+    --msg: #7a3fa0;
+    --photo: #b8550f;
+    --home: #222;
+    --no: #b3261e;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+    background: #d9d4ca;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    font-size: 26px;
+    line-height: 1.35;
+  }
+  .phone {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  @media (min-width: 600px) {
+    body { padding: 24px 0; }
+    .phone {
+      min-height: 860px;
+      border-radius: 40px;
+      border: 12px solid #111;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+  }
+  header {
+    padding: 22px 20px 10px;
+    border-bottom: 3px solid #e4ddcf;
+  }
+  .clock { font-size: 22px; color: var(--muted); }
+  h1 { font-size: 38px; margin: 4px 0 0; }
+  main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .screen { display: none; flex-direction: column; gap: 18px; }
+  .screen.active { display: flex; }
+
+  button {
+    font: inherit;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: #fff;
+    width: 100%;
+    min-height: 96px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    text-align: left;
+    font-weight: 700;
+  }
+  button:focus-visible { outline: 6px solid #f2c200; outline-offset: 4px; }
+  button:active { filter: brightness(.88); }
+  .icon { font-size: 52px; line-height: 1; flex-shrink: 0; width: 60px; text-align: center; }
+  .big { font-size: 34px; }
+  .sub { display: block; font-size: 22px; font-weight: 400; opacity: .95; }
+
+  .home-tile { min-height: 130px; }
+  .call  { background: var(--call); }
+  .cal   { background: var(--cal); }
+  .msg   { background: var(--msg); }
+  .photo { background: var(--photo); }
+  .no    { background: var(--no); }
+  .plain { background: #fff; color: var(--ink); border: 4px solid #cfc6b5; }
+
+  .home-btn {
+    background: var(--home);
+    justify-content: center;
+    min-height: 84px;
+    margin-top: auto;
+  }
+  .help { font-size: 24px; color: var(--muted); margin: 0; }
+
+  .card {
+    background: #fff;
+    border: 4px solid #e4ddcf;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 30px; }
+  .card p { margin: 0; }
+  .when { font-weight: 700; color: var(--cal); }
+  .day-head { font-size: 28px; font-weight: 700; margin: 6px 0 -6px; }
+
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 700; color: #fff; flex-shrink: 0;
+    border: 3px solid rgba(255,255,255,.8);
+  }
+  .confirm-box {
+    text-align: center;
+    padding: 20px 10px;
+  }
+  .confirm-box .avatar { width: 120px; height: 120px; font-size: 56px; margin: 0 auto 14px; }
+  .confirm-box h2 { font-size: 36px; margin: 0 0 6px; }
+  .pair { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .pair button { justify-content: center; }
+  button[style*="justify-content:center"] { text-align: center; }
+
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .photos button {
+    min-height: 150px; padding: 8px; flex-direction: column; justify-content: center;
+    gap: 6px; text-align: center; font-size: 24px;
+  }
+  .photos .pic { font-size: 64px; }
+  .selected { outline: 8px solid #f2c200; outline-offset: -8px; }
+
+  .msg-body { font-size: 30px; }
+  .unread { display: inline-block; background: #f2c200; color: #000; font-size: 20px;
+            padding: 2px 10px; border-radius: 999px; margin-left: 6px; font-weight: 700; }
+  .banner {
+    background: #e7f5ea; border: 4px solid var(--call); color: #0f4a21;
+    border-radius: var(--radius); padding: 18px; font-weight: 700; text-align: center;
+  }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <h1 id="title">Hello, Margaret</h1>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section class="screen active" id="home" aria-label="Home">
+      <p class="help">What would you like to do?</p>
+      <button class="home-tile call" data-go="family">
+        <span class="icon" aria-hidden="true">📞</span>
+        <span class="big">Call Family</span>
+      </button>
+      <button class="home-tile cal" data-go="calendar">
+        <span class="icon" aria-hidden="true">📅</span>
+        <span class="big">My Calendar</span>
+      </button>
+      <button class="home-tile msg" data-go="messages">
+        <span class="icon" aria-hidden="true">✉️</span>
+        <span><span class="big">Messages</span><span class="sub" id="unreadHint">2 new</span></span>
+      </button>
+      <button class="home-tile photo" data-go="photos">
+        <span class="icon" aria-hidden="true">🖼️</span>
+        <span class="big">Share a Photo</span>
+      </button>
+    </section>
+
+    <!-- CALL FAMILY -->
+    <section class="screen" id="family" aria-label="Call family">
+      <p class="help">Tap the person you want to call.</p>
+      <div id="familyList" class="pair"></div>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+    <!-- CONFIRM CALL -->
+    <section class="screen" id="confirmCall" aria-label="Confirm call">
+      <div class="card confirm-box">
+        <div class="avatar" id="callAvatar"></div>
+        <h2 id="callQuestion"></h2>
+        <p id="callRelation"></p>
+      </div>
+      <div class="pair">
+        <button class="call" id="callYes"><span class="icon" aria-hidden="true">📞</span><span class="big">Yes, call</span></button>
+        <button class="plain" data-go="family"><span class="big">No, go back</span></button>
+      </div>
+    </section>
+
+    <!-- IN CALL -->
+    <section class="screen" id="inCall" aria-label="Calling">
+      <div class="card confirm-box">
+        <div class="avatar" id="inCallAvatar"></div>
+        <h2 id="inCallName"></h2>
+        <p id="inCallStatus">Calling…</p>
+      </div>
+      <button class="no" id="hangUp" style="justify-content:center"><span class="icon" aria-hidden="true">⛔</span><span class="big">End call</span></button>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="screen" id="calendar" aria-label="Calendar">
+      <div id="calList" style="display:flex;flex-direction:column;gap:18px"></div>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="screen" id="messages" aria-label="Messages">
+      <p class="help">Tap a message to read it.</p>
+      <div id="msgList" class="pair"></div>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+    <!-- READ MESSAGE -->
+    <section class="screen" id="readMsg" aria-label="Read message">
+      <div class="card">
+        <h2 id="readFrom"></h2>
+        <p class="msg-body" id="readBody"></p>
+      </div>
+      <div id="replySent" class="banner" hidden></div>
+      <p class="help">Send a quick reply:</p>
+      <div class="pair" id="quickReplies"></div>
+      <button class="plain" data-go="messages" style="justify-content:center"><span class="big">← Back</span></button>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+    <!-- PHOTOS: PICK -->
+    <section class="screen" id="photos" aria-label="Share a photo">
+      <p class="help"><strong>Step 1 of 2:</strong> Tap the photo you want to share.</p>
+      <div class="photos" id="photoGrid"></div>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+    <!-- PHOTOS: WHO -->
+    <section class="screen" id="photoWho" aria-label="Choose who gets the photo">
+      <p class="help"><strong>Step 2 of 2:</strong> Who should get this photo?</p>
+      <div class="card" style="text-align:center"><span id="photoPreview" style="font-size:90px"></span><p id="photoName"></p></div>
+      <div class="pair" id="photoPeople"></div>
+      <button class="plain" data-go="photos" style="justify-content:center"><span class="big">← Back</span></button>
+    </section>
+
+    <!-- PHOTOS: CONFIRM -->
+    <section class="screen" id="photoConfirm" aria-label="Confirm sending photo">
+      <div class="card confirm-box">
+        <span id="pcPic" style="font-size:90px"></span>
+        <h2 id="pcQuestion"></h2>
+      </div>
+      <div class="pair">
+        <button class="photo" id="sendYes" style="justify-content:center"><span class="big">Yes, send it</span></button>
+        <button class="plain" data-go="photoWho" style="justify-content:center"><span class="big">No, go back</span></button>
+      </div>
+    </section>
+
+    <!-- DONE -->
+    <section class="screen" id="done" aria-label="Done">
+      <div class="banner" id="doneText" role="status"></div>
+      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Made-up family for the prototype. No real personal data.
+  const family = [
+    { name: "Susan",  relation: "Your daughter",       color: "#1e7d3a" },
+    { name: "Michael", relation: "Your son",           color: "#1f5fa8" },
+    { name: "Lily",   relation: "Your granddaughter",  color: "#7a3fa0" },
+    { name: "Jack",   relation: "Your grandson",       color: "#b8550f" },
+  ];
+
+  const events = [
+    { day: "Today",    time: "2:00 PM",  what: "Doctor visit",          where: "Dr. Patel, Main Street Clinic" },
+    { day: "Today",    time: "6:00 PM",  what: "Video call with Lily",  where: "She will call you" },
+    { day: "Friday",   time: "11:00 AM", what: "Lunch with Susan",      where: "Rosie's Café" },
+    { day: "Sunday",   time: "3:00 PM",  what: "Jack's birthday party", where: "Michael's house" },
+  ];
+
+  const messages = [
+    { from: "Lily",    text: "Hi Grandma! I got an A on my science project! Love you 💜", unread: true },
+    { from: "Susan",   text: "Mom, I'll pick you up at 11:30 on Friday for lunch.",       unread: true },
+    { from: "Michael", text: "Don't forget Jack's party on Sunday at 3. See you there!",   unread: false },
+  ];
+  const replies = ["❤️ Love you!", "👍 Okay, thank you!", "📞 Please call me"];
+
+  const photos = [
+    { pic: "🌷", name: "My tulips" },
+    { pic: "🐈", name: "Whiskers the cat" },
+    { pic: "🎂", name: "Birthday cake" },
+    { pic: "🌅", name: "Sunset from the porch" },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const titles = {
+    home: "Hello, Margaret", family: "Call Family", confirmCall: "Call Family",
+    inCall: "Calling", calendar: "My Calendar", messages: "Messages",
+    readMsg: "Messages", photos: "Share a Photo", photoWho: "Share a Photo",
+    photoConfirm: "Share a Photo", done: "All done"
+  };
+
+  function go(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+    $("title").textContent = titles[id] || "";
+    window.scrollTo(0, 0);
+    const first = document.querySelector("#" + id + " button");
+    if (first) first.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-go]");
+    if (b) go(b.dataset.go);
+  });
+
+  function avatar(el, p) {
+    el.textContent = p.name[0];
+    el.style.background = p.color;
+  }
+  function personButton(p, label, onClick) {
+    const b = document.createElement("button");
+    b.style.background = p.color;
+    b.innerHTML = `<span class="avatar">${p.name[0]}</span><span><span class="big">${label}</span><span class="sub">${p.relation}</span></span>`;
+    b.querySelector(".avatar").style.background = "rgba(255,255,255,.2)";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  // ---- Calls ----
+  let calling = null, callTimer = null;
+  family.forEach(p => {
+    $("familyList").appendChild(personButton(p, p.name, () => {
+      calling = p;
+      avatar($("callAvatar"), p);
+      $("callQuestion").textContent = `Call ${p.name}?`;
+      $("callRelation").textContent = p.relation;
+      go("confirmCall");
+    }));
+  });
+  $("callYes").addEventListener("click", () => {
+    avatar($("inCallAvatar"), calling);
+    $("inCallName").textContent = calling.name;
+    $("inCallStatus").textContent = "Calling…";
+    go("inCall");
+    clearTimeout(callTimer);
+    callTimer = setTimeout(() => $("inCallStatus").textContent = "Connected. Say hello!", 2500);
+  });
+  $("hangUp").addEventListener("click", () => {
+    clearTimeout(callTimer);
+    $("doneText").textContent = `Call with ${calling.name} ended.`;
+    go("done");
+  });
+
+  // ---- Calendar ----
+  let lastDay = null;
+  events.forEach(ev => {
+    if (ev.day !== lastDay) {
+      const h = document.createElement("div");
+      h.className = "day-head";
+      h.textContent = ev.day;
+      $("calList").appendChild(h);
+      lastDay = ev.day;
+    }
+    const c = document.createElement("div");
+    c.className = "card";
+    c.innerHTML = `<p class="when">${ev.time}</p><h2>${ev.what}</h2><p>${ev.where}</p>`;
+    $("calList").appendChild(c);
+  });
+
+  // ---- Messages ----
+  let reading = null;
+  function renderMessages() {
+    $("msgList").innerHTML = "";
+    messages.forEach(m => {
+      const p = family.find(f => f.name === m.from);
+      const b = personButton(p, m.from, () => openMessage(m));
+      if (m.unread) b.querySelector(".big").insertAdjacentHTML("afterend", '<span class="unread">NEW</span>');
+      $("msgList").appendChild(b);
+    });
+    const n = messages.filter(m => m.unread).length;
+    $("unreadHint").textContent = n ? `${n} new` : "No new messages";
+  }
+  function openMessage(m) {
+    reading = m;
+    m.unread = false;
+    renderMessages();
+    $("readFrom").textContent = `From ${m.from}`;
+    $("readBody").textContent = m.text;
+    $("replySent").hidden = true;
+    go("readMsg");
+  }
+  replies.forEach(r => {
+    const b = document.createElement("button");
+    b.className = "msg";
+    b.innerHTML = `<span class="big" style="font-size:28px">${r}</span>`;
+    b.addEventListener("click", () => {
+      $("replySent").textContent = `Sent to ${reading.from}: "${r}"`;
+      $("replySent").hidden = false;
+    });
+    $("quickReplies").appendChild(b);
+  });
+  renderMessages();
+
+  // ---- Photos ----
+  let chosenPhoto = null, chosenPerson = null;
+  photos.forEach(ph => {
+    const b = document.createElement("button");
+    b.className = "plain";
+    b.innerHTML = `<span class="pic" aria-hidden="true">${ph.pic}</span><span>${ph.name}</span>`;
+    b.addEventListener("click", () => {
+      chosenPhoto = ph;
+      $("photoPreview").textContent = ph.pic;
+      $("photoName").textContent = ph.name;
+      go("photoWho");
+    });
+    $("photoGrid").appendChild(b);
+  });
+  family.forEach(p => {
+    $("photoPeople").appendChild(personButton(p, p.name, () => {
+      chosenPerson = p;
+      $("pcPic").textContent = chosenPhoto.pic;
+      $("pcQuestion").textContent = `Send "${chosenPhoto.name}" to ${p.name}?`;
+      go("photoConfirm");
+    }));
+  });
+  $("sendYes").addEventListener("click", () => {
+    $("doneText").textContent = `✔ Photo sent to ${chosenPerson.name}!`;
+    go("done");
+  });
+
+  // ---- Clock ----
+  function tick() {
+    const d = new Date();
+    $("clock").textContent = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
+      + "  ·  " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
