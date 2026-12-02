@@ -19,9 +19,10 @@ Every screen also has a big **🔊 Read aloud** button at the top. It reads that
 
 - **Only four big buttons on the home screen.** Each one matches a task she actually does, so there is nothing extra to get lost in.
 - **Big text and words with every icon.** Labels like "Call Family" say exactly what happens, so she never has to guess what an icon means.
-- **Large, well-spaced buttons.** The main buttons are at least 84 pixels tall with gaps between, which makes accidental taps much less likely.
+- **Large, well-spaced buttons.** The main buttons are big with gaps between, which makes accidental taps much less likely.
 - **"Are you sure?" before anything happens.** Calling or sending a photo always asks first, with a clear "No, go back" option.
 - **One color per task.** Calls are green, calendar blue, messages purple, photos orange, so she learns where things are by color too.
+- **Every screen fits on the phone with nothing to scroll**, and the buttons stretch to fill the space, so nothing is hidden below the edge.
 - **A Home button on every screen.** If she ever feels lost, one tap brings her back to the start.
 - **The calendar always says what day it is**, in words, so she never has to work it out from the grid. Today is filled in blue, and a big "Go to today" button brings her back if she wanders to another month.
 - **Family shown by name and relationship** ("Rosalind – Your daughter"), not phone numbers.

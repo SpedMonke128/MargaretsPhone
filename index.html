@@ -9,15 +9,17 @@
     --bg: #fdfaf4;
     --ink: #1b1b1b;
     --muted: #4a4a4a;
+    --line: #e4ddcf;
     --call: #1e7d3a;
     --cal: #1f5fa8;
     --msg: #7a3fa0;
     --photo: #b8550f;
     --home: #222;
     --no: #b3261e;
-    --radius: 22px;
+    --radius: 18px;
+    --gap: 10px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; height: 100%; }
   body {
     font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
@@ -25,48 +27,48 @@
     color: var(--ink);
     display: flex;
     justify-content: center;
-    align-items: flex-start;
-    font-size: 26px;
-    line-height: 1.35;
+    align-items: center;
+    font-size: 22px;
+    line-height: 1.3;
   }
+  /* Every screen is built to fit the phone exactly: nothing to scroll */
   .phone {
     width: 100%;
     max-width: 430px;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     background: var(--bg);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    position: relative;
   }
   /* On a computer or tablet, show it inside a normal-sized phone (390 x 844, like an iPhone 14) */
   @media (min-width: 500px) {
-    body { padding: 24px 0; align-items: center; min-height: 100vh; }
     .phone {
       width: 390px;
-      height: min(844px, calc(100vh - 48px));
-      min-height: 0;
+      height: min(844px, calc(100vh - 32px));
       border-radius: 54px;
       border: 12px solid #111;
       box-shadow: 0 20px 50px rgba(0,0,0,.35);
-      overflow: hidden;
-      position: relative;
     }
     .phone::before {
-      content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      width: 110px; height: 30px; background: #111; border-radius: 20px; z-index: 2;
+      content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 104px; height: 28px; background: #111; border-radius: 20px; z-index: 2;
     }
-    .phone header { padding-top: 50px; }
-    main { overflow-y: auto; overscroll-behavior: contain; }
-    main::-webkit-scrollbar { width: 0; }
+    .status { padding-top: 10px !important; }
   }
-  header {
-    padding: 22px 20px 10px;
-    border-bottom: 3px solid #e4ddcf;
-  }
-  .clock { font-size: 22px; color: var(--muted); }
-  h1 { font-size: 38px; margin: 4px 0 0; }
-  main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
-  .screen { display: none; flex-direction: column; gap: 18px; }
+
+  header { padding: 4px 16px 10px; border-bottom: 3px solid var(--line); flex-shrink: 0; }
+  .status { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; color: var(--muted); padding: 6px 14px 4px; }
+  .titlebar { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  h1 { font-size: 30px; line-height: 1.1; margin: 0; flex: 1; }
+
+  main { flex: 1; min-height: 0; padding: 14px 16px 16px; display: flex; overflow-y: auto; }
+  .screen { display: none; flex: 1; flex-direction: column; gap: var(--gap); min-height: 0; }
   .screen.active { display: flex; }
+  .fill { flex: 1; min-height: 0; display: grid; gap: var(--gap); grid-auto-rows: minmax(0, 1fr); }
+  .two { grid-template-columns: 1fr 1fr; }
 
   button {
     font: inherit;
@@ -75,136 +77,129 @@
     cursor: pointer;
     color: #fff;
     width: 100%;
-    min-height: 96px;
-    padding: 16px 20px;
+    min-height: 60px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 14px;
     text-align: left;
     font-weight: 700;
   }
-  button:focus-visible { outline: 6px solid #f2c200; outline-offset: 4px; }
+  button:focus-visible { outline: 5px solid #f2c200; outline-offset: 3px; }
   button:active { filter: brightness(.88); }
-  .icon { font-size: 52px; line-height: 1; flex-shrink: 0; width: 60px; text-align: center; }
-  .big { font-size: 34px; }
-  .sub { display: block; font-size: 22px; font-weight: 400; opacity: .95; }
+  .c { justify-content: center; text-align: center; }
+  .icon { font-size: 40px; line-height: 1; flex-shrink: 0; text-align: center; }
+  .big { font-size: 28px; line-height: 1.15; }
+  .sub { display: block; font-size: 19px; font-weight: 400; opacity: .95; }
 
-  .home-tile { min-height: 130px; }
   .call  { background: var(--call); }
   .cal   { background: var(--cal); }
   .msg   { background: var(--msg); }
   .photo { background: var(--photo); }
   .no    { background: var(--no); }
   .plain { background: #fff; color: var(--ink); border: 4px solid #cfc6b5; }
+  .home-btn { background: var(--home); flex-shrink: 0; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap); flex-shrink: 0; }
+  .row button { min-height: 64px; justify-content: center; text-align: center; padding: 6px 8px; }
+  .row .big { font-size: 24px; }
 
-  .home-btn {
-    background: var(--home);
-    justify-content: center;
-    min-height: 84px;
-    margin-top: auto;
-  }
-  .help { font-size: 24px; color: var(--muted); margin: 0; }
-
-  .card {
-    background: #fff;
-    border: 4px solid #e4ddcf;
-    border-radius: var(--radius);
-    padding: 18px 20px;
-  }
-  .card h2 { margin: 0 0 6px; font-size: 30px; }
+  .help { font-size: 21px; color: var(--muted); margin: 0; flex-shrink: 0; }
+  .card { background: #fff; border: 4px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 28px; line-height: 1.15; }
   .card p { margin: 0; }
   .when { font-weight: 700; color: var(--cal); }
-  .day-head { font-size: 28px; font-weight: 700; margin: 6px 0 -6px; }
+  .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .confirm-box { text-align: center; align-items: center; }
+  .confirm-box h2 { font-size: 32px; }
 
+  .speak {
+    background: #fff; color: var(--ink); border: 3px solid var(--ink);
+    width: auto; min-height: 56px; padding: 4px 12px; gap: 6px; flex-shrink: 0; border-radius: 14px;
+  }
+  .speak .icon { font-size: 26px; }
+  .speak .lbl { font-size: 18px; line-height: 1.05; }
+  .speak.on { background: #f2c200; }
+
+  /* Home */
+  .today-card {
+    background: #fff; color: var(--ink); border: 4px solid var(--cal); flex-shrink: 0;
+    flex-direction: column; align-items: stretch; gap: 4px; font-weight: 400; padding: 10px 16px;
+  }
+  .today-date { font-size: 23px; font-weight: 700; color: var(--cal); }
+  .home-plans { display: flex; flex-direction: column; gap: 2px; font-size: 20px; }
+  .home-plans b { color: var(--cal); }
+  .tile { flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 8px; }
+  .tile .icon { font-size: 48px; }
+  .tile .big { font-size: 25px; }
+
+  /* People and messages */
   .avatar {
-    width: 64px; height: 64px; border-radius: 50%;
-    display: grid; place-items: center;
-    font-size: 30px; font-weight: 700; color: #fff; flex-shrink: 0;
-    border: 3px solid rgba(255,255,255,.8);
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 26px; font-weight: 700; color: #fff; flex-shrink: 0; border: 3px solid rgba(255,255,255,.8);
   }
-  .confirm-box {
-    text-align: center;
-    padding: 20px 10px;
-  }
-  .confirm-box .avatar { width: 120px; height: 120px; font-size: 56px; margin: 0 auto 14px; }
-  .confirm-box h2 { font-size: 36px; margin: 0 0 6px; }
-  .pair { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .pair button { justify-content: center; }
-  button[style*="justify-content:center"] { text-align: center; }
-
-  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .photos button {
-    min-height: 150px; padding: 8px; flex-direction: column; justify-content: center;
-    gap: 6px; text-align: center; font-size: 24px;
-  }
-  .photos .pic { font-size: 64px; }
-  .selected { outline: 8px solid #f2c200; outline-offset: -8px; }
-
-  .msg-body { font-size: 30px; }
-  .unread { display: inline-block; background: #f2c200; color: #000; font-size: 20px;
-            padding: 2px 10px; border-radius: 999px; margin-left: 6px; font-weight: 700; }
+  .confirm-box .avatar { width: 110px; height: 110px; font-size: 52px; margin: 0 auto 12px; }
+  .unread { display: inline-block; background: #f2c200; color: #000; font-size: 17px;
+            padding: 1px 9px; border-radius: 999px; margin-left: 6px; font-weight: 700; vertical-align: middle; }
+  .msg-body { font-size: 27px; }
   .banner {
     background: #e7f5ea; border: 4px solid var(--call); color: #0f4a21;
-    border-radius: var(--radius); padding: 18px; font-weight: 700; text-align: center;
+    border-radius: var(--radius); padding: 12px; font-weight: 700; text-align: center; flex-shrink: 0;
   }
-  .today-box {
-    background: var(--cal); color: #fff; border-radius: var(--radius);
-    padding: 16px 20px; text-align: center; font-size: 24px;
-  }
-  .today-box strong { display: block; font-size: 36px; }
-  .month-nav { display: grid; grid-template-columns: 72px 1fr 72px; gap: 10px; align-items: center; }
-  .month-nav button { min-height: 64px; padding: 0; justify-content: center; }
-  .month-nav h2 { margin: 0; text-align: center; font-size: 30px; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .cal-grid .dow { text-align: center; font-size: 18px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+  .done-box { flex: 1; display: grid; place-items: center; font-size: 30px; }
+
+  /* Photos */
+  .pic-btn { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 6px; font-size: 21px; }
+  .pic-btn .pic { font-size: 64px; line-height: 1; }
+  .preview { display: flex; align-items: center; gap: 12px; padding: 8px 16px; flex-shrink: 0; }
+  .preview .pic { font-size: 44px; }
+
+  /* Calendar */
+  .today-line { background: var(--cal); color: #fff; border-radius: 14px; padding: 8px 12px; text-align: center; font-size: 21px; flex-shrink: 0; }
+  .today-line strong { font-size: 23px; }
+  .month-nav { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; flex-shrink: 0; }
+  .month-nav button { min-height: 50px; padding: 0; justify-content: center; }
+  .month-nav h2 { margin: 0; text-align: center; font-size: 25px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(40px, 1fr); gap: 4px; flex: 1; min-height: 0; }
+  .cal-grid .dow { align-self: end; }
+  .cal-grid .dow { text-align: center; font-size: 16px; font-weight: 700; color: var(--muted); }
   .cal-grid button {
-    min-height: 52px; padding: 0; justify-content: center; flex-direction: column; gap: 0;
-    background: #fff; color: var(--ink); border: 2px solid #e4ddcf; border-radius: 12px;
-    font-size: 22px; position: relative;
+    min-height: 40px; padding: 0; justify-content: center; flex-direction: column; gap: 0;
+    background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; font-size: 20px;
   }
-  .cal-grid button.has::after {
-    content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--photo); margin-top: 2px;
-  }
+  .cal-grid button.has::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--photo); }
   .cal-grid button.is-today { background: var(--cal); color: #fff; border-color: var(--cal); }
   .cal-grid button.picked { outline: 4px solid #f2c200; outline-offset: -2px; }
-  .key-today, .key-dot { display: inline-block; vertical-align: middle; }
-  .key-today { width: 22px; height: 22px; background: var(--cal); border-radius: 6px; }
-  .key-dot { width: 12px; height: 12px; background: var(--photo); border-radius: 50%; margin-left: 8px; }
-  .speak {
-    background: #fff; color: var(--ink); border: 4px solid var(--ink);
-    min-height: 68px; margin-top: 12px; justify-content: center; padding: 8px 16px;
-  }
-  .speak .icon { font-size: 36px; width: auto; }
-  .speak .big { font-size: 28px; }
-  .speak.on { background: #f2c200; }
-  .today-card {
-    background: #fff; color: var(--ink); border: 4px solid var(--cal);
-    flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; font-weight: 400;
-  }
-  .today-date { font-size: 28px; font-weight: 700; color: var(--cal); }
-  .home-plans { display: flex; flex-direction: column; gap: 4px; font-size: 24px; }
-  .home-plans b { color: var(--cal); }
-  .see-cal { font-size: 20px; font-weight: 700; color: var(--cal); }
+  .day-box { flex: 0 1 auto; min-height: 90px; max-height: 40%; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .day-head { font-size: 21px; font-weight: 700; }
+  .plan { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+  .plan b { color: var(--cal); white-space: nowrap; }
+  .plan span { flex: 1; }
+  .rm { background: #fff; color: var(--no); border: 3px solid var(--no); width: auto; min-height: 44px;
+        padding: 0 10px; font-size: 16px; flex-shrink: 0; }
+
+  /* Add a plan */
   input[type=text] {
-    font: inherit; font-size: 26px; width: 100%; margin-top: 8px; padding: 14px;
+    font: inherit; font-size: 22px; width: 100%; padding: 10px 12px; min-height: 60px;
     border: 3px solid #8a8170; border-radius: 14px;
   }
   input[type=text]:focus { outline: 5px solid #f2c200; }
-  .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .time-grid button { min-height: 80px; justify-content: center; text-align: center; font-size: 28px; }
-  .time-grid .part { grid-column: 1 / -1; font-size: 22px; font-weight: 700; color: var(--muted); margin-top: 6px; }
-  .rm { background: #fff; color: var(--no); border: 3px solid var(--no); min-height: 60px;
-        margin-top: 12px; justify-content: center; font-size: 22px; }
+  .type-row { display: grid; grid-template-columns: 1fr 110px; gap: var(--gap); flex-shrink: 0; }
+  .type-row button { justify-content: center; }
+  .time-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+               grid-template-rows: auto 1fr auto 1fr 1fr auto 1fr; }
+  .time-grid button { min-height: 50px; padding: 0; justify-content: center; text-align: center; font-size: 22px; border-width: 3px; }
+  .time-grid .part { grid-column: 1 / -1; font-size: 18px; font-weight: 700; color: var(--muted); align-self: end; }
   [hidden] { display: none !important; }
-  .sr { position: absolute; left: -9999px; }
 </style>
 </head>
 <body>
 <div class="phone">
   <header>
-    <div class="clock" id="clock" aria-live="off"></div>
-    <h1 id="title">Hello, Margaret</h1>
-    <button class="speak" id="speakBtn" hidden><span class="icon" aria-hidden="true">🔊</span><span class="big" id="speakLabel">Read aloud</span></button>
+    <div class="status" aria-hidden="true"><span id="clockTime"></span><span id="clockDate"></span></div>
+    <div class="titlebar">
+      <h1 id="title">Hello, Margaret</h1>
+      <button class="speak" id="speakBtn" hidden><span class="icon" aria-hidden="true">🔊</span><span class="lbl" id="speakLabel">Read<br>aloud</span></button>
+    </div>
   </header>
 
   <main>
@@ -214,169 +209,154 @@
       <button class="today-card" id="todayCard" data-go="calendar">
         <span class="today-date" id="homeDate"></span>
         <span id="homePlans" class="home-plans"></span>
-        <span class="see-cal">See my calendar ›</span>
       </button>
-      <p class="help">What would you like to do?</p>
-      <button class="home-tile call" data-go="family">
-        <span class="icon" aria-hidden="true">📞</span>
-        <span class="big">Call Family</span>
-      </button>
-      <button class="home-tile cal" data-go="calendar">
-        <span class="icon" aria-hidden="true">📅</span>
-        <span class="big">My Calendar</span>
-      </button>
-      <button class="home-tile msg" data-go="messages">
-        <span class="icon" aria-hidden="true">✉️</span>
-        <span><span class="big">Messages</span><span class="sub" id="unreadHint">2 new</span></span>
-      </button>
-      <button class="home-tile photo" data-go="photos">
-        <span class="icon" aria-hidden="true">🖼️</span>
-        <span class="big">Share a Photo</span>
-      </button>
+      <div class="fill two">
+        <button class="tile call" data-go="family"><span class="icon" aria-hidden="true">📞</span><span class="big">Call Family</span></button>
+        <button class="tile cal" data-go="calendar"><span class="icon" aria-hidden="true">📅</span><span class="big">My Calendar</span></button>
+        <button class="tile msg" data-go="messages"><span class="icon" aria-hidden="true">✉️</span><span><span class="big">Messages</span><span class="sub" id="unreadHint">2 new</span></span></button>
+        <button class="tile photo" data-go="photos"><span class="icon" aria-hidden="true">🖼️</span><span class="big">Share a Photo</span></button>
+      </div>
     </section>
 
     <!-- CALL FAMILY -->
     <section class="screen" id="family" aria-label="Call family">
       <p class="help">Tap the person you want to call.</p>
-      <div id="familyList" class="pair"></div>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <div id="familyList" class="fill"></div>
+      <button class="home-btn c" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
 
     <!-- CONFIRM CALL -->
     <section class="screen" id="confirmCall" aria-label="Confirm call">
-      <div class="card confirm-box">
+      <div class="card grow confirm-box">
         <div class="avatar" id="callAvatar"></div>
         <h2 id="callQuestion"></h2>
         <p id="callRelation"></p>
       </div>
-      <div class="pair">
-        <button class="call" id="callYes"><span class="icon" aria-hidden="true">📞</span><span class="big">Yes, call</span></button>
-        <button class="plain" data-go="family"><span class="big">No, go back</span></button>
-      </div>
+      <button class="call c" id="callYes" style="min-height:84px"><span class="icon" aria-hidden="true">📞</span><span class="big">Yes, call</span></button>
+      <button class="plain c" data-go="family" style="min-height:84px"><span class="big">No, go back</span></button>
     </section>
 
     <!-- IN CALL -->
     <section class="screen" id="inCall" aria-label="Calling">
-      <div class="card confirm-box">
+      <div class="card grow confirm-box">
         <div class="avatar" id="inCallAvatar"></div>
         <h2 id="inCallName"></h2>
         <p id="inCallStatus">Calling…</p>
       </div>
-      <button class="no" id="hangUp" style="justify-content:center"><span class="icon" aria-hidden="true">⛔</span><span class="big">End call</span></button>
+      <button class="no c" id="hangUp" style="min-height:84px"><span class="icon" aria-hidden="true">⛔</span><span class="big">End call</span></button>
     </section>
 
     <!-- CALENDAR -->
     <section class="screen" id="calendar" aria-label="Calendar">
-      <div class="today-box" id="todayBox"></div>
+      <div class="today-line" id="todayBox"></div>
       <div class="month-nav">
         <button class="plain" id="prevMonth" aria-label="Previous month"><span class="big">◀</span></button>
         <h2 id="monthName"></h2>
         <button class="plain" id="nextMonth" aria-label="Next month"><span class="big">▶</span></button>
       </div>
       <div class="cal-grid" id="calGrid" role="grid"></div>
-      <p class="help" style="font-size:20px"><span class="key-today"></span> Today &nbsp; <span class="key-dot"></span> Something planned</p>
-      <button class="cal" id="backToToday" hidden style="justify-content:center"><span class="big">Go to today</span></button>
-      <div class="day-head" id="dayTitle"></div>
-      <div id="calList" style="display:flex;flex-direction:column;gap:18px"></div>
-      <button class="cal" id="addPlanBtn" style="justify-content:center"><span class="icon" aria-hidden="true">➕</span><span class="big" id="addPlanLabel">Add a plan</span></button>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <div class="card day-box">
+        <div class="day-head" id="dayTitle"></div>
+        <div id="calList" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+      <div class="row">
+        <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+        <button class="cal" id="backToToday" hidden><span class="big">Today</span></button>
+        <button class="cal" id="addPlanBtn"><span class="big" id="addPlanLabel">➕ Add plan</span></button>
+      </div>
     </section>
 
     <!-- MESSAGES -->
     <section class="screen" id="messages" aria-label="Messages">
       <p class="help">Tap a message to read it.</p>
-      <div id="msgList" class="pair"></div>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <div id="msgList" class="fill"></div>
+      <button class="home-btn c" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
 
     <!-- READ MESSAGE -->
     <section class="screen" id="readMsg" aria-label="Read message">
-      <div class="card">
+      <div class="card grow">
         <h2 id="readFrom"></h2>
         <p class="msg-body" id="readBody"></p>
       </div>
       <div id="replySent" class="banner" hidden></div>
-      <p class="help">Send a quick reply:</p>
-      <div class="pair" id="quickReplies"></div>
-      <button class="plain" data-go="messages" style="justify-content:center"><span class="big">← Back</span></button>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <p class="help" id="replyHelp">Send a quick reply:</p>
+      <div class="fill" id="quickReplies" style="flex:0 0 auto;grid-auto-rows:60px"></div>
+      <div class="row">
+        <button class="plain" data-go="messages"><span class="big">← Back</span></button>
+        <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      </div>
     </section>
 
     <!-- PHOTOS: PICK -->
     <section class="screen" id="photos" aria-label="Share a photo">
-      <p class="help"><strong>Step 1 of 2:</strong> Tap the photo you want to share.</p>
-      <div class="photos" id="photoGrid"></div>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <p class="help"><strong>Step 1 of 2:</strong> Tap the photo to share.</p>
+      <div class="fill two" id="photoGrid"></div>
+      <button class="home-btn c" data-go="home"><span class="big">⌂ Home</span></button>
     </section>
 
     <!-- PHOTOS: WHO -->
     <section class="screen" id="photoWho" aria-label="Choose who gets the photo">
-      <p class="help"><strong>Step 2 of 2:</strong> Who should get this photo?</p>
-      <div class="card" style="text-align:center"><span id="photoPreview" style="font-size:90px"></span><p id="photoName"></p></div>
-      <div class="pair" id="photoPeople"></div>
-      <button class="plain" data-go="photos" style="justify-content:center"><span class="big">← Back</span></button>
+      <p class="help"><strong>Step 2 of 2:</strong> Who should get it?</p>
+      <div class="card preview"><span class="pic" id="photoPreview"></span><span id="photoName"></span></div>
+      <div class="fill" id="photoPeople"></div>
+      <button class="plain c" data-go="photos"><span class="big">← Back</span></button>
     </section>
 
     <!-- PHOTOS: CONFIRM -->
     <section class="screen" id="photoConfirm" aria-label="Confirm sending photo">
-      <div class="card confirm-box">
-        <span id="pcPic" style="font-size:90px"></span>
+      <div class="card grow confirm-box">
+        <span id="pcPic" style="font-size:100px;line-height:1"></span>
         <h2 id="pcQuestion"></h2>
       </div>
-      <div class="pair">
-        <button class="photo" id="sendYes" style="justify-content:center"><span class="big">Yes, send it</span></button>
-        <button class="plain" data-go="photoWho" style="justify-content:center"><span class="big">No, go back</span></button>
-      </div>
+      <button class="photo c" id="sendYes" style="min-height:84px"><span class="big">Yes, send it</span></button>
+      <button class="plain c" data-go="photoWho" style="min-height:84px"><span class="big">No, go back</span></button>
     </section>
 
     <!-- ADD PLAN: WHAT -->
     <section class="screen" id="addWhat" aria-label="Add a plan: what">
-      <p class="help"><strong>Step 1 of 3:</strong> What is the plan? <span id="addForDay"></span></p>
-      <div class="pair" id="whatChoices"></div>
-      <div class="card">
-        <label for="whatOther" style="font-weight:700">Or type it here:</label>
-        <input id="whatOther" type="text" maxlength="40" placeholder="e.g. Church" autocomplete="off">
+      <p class="help"><strong>Step 1 of 3:</strong> What is the plan on <span id="addForDay"></span>?</p>
+      <div class="fill two" id="whatChoices"></div>
+      <label for="whatOther" class="help" style="font-weight:700;color:var(--ink)">Or type it:</label>
+      <div class="type-row">
+        <input id="whatOther" type="text" maxlength="40" placeholder="e.g. Bingo" autocomplete="off">
+        <button class="cal" id="whatOtherNext"><span class="big">Next</span></button>
       </div>
-      <button class="cal" id="whatOtherNext" style="justify-content:center"><span class="big">Next ›</span></button>
-      <button class="plain" data-go="calendar" style="justify-content:center"><span class="big">✕ Cancel</span></button>
+      <button class="plain c" data-go="calendar"><span class="big">✕ Cancel</span></button>
     </section>
 
     <!-- ADD PLAN: TIME -->
     <section class="screen" id="addTime" aria-label="Add a plan: time">
       <p class="help"><strong>Step 2 of 3:</strong> What time is <strong id="addWhatName"></strong>?</p>
       <div class="time-grid" id="timeChoices"></div>
-      <button class="plain" data-go="addWhat" style="justify-content:center"><span class="big">← Back</span></button>
+      <button class="plain c" data-go="addWhat"><span class="big">← Back</span></button>
     </section>
 
     <!-- ADD PLAN: CONFIRM -->
     <section class="screen" id="addConfirm" aria-label="Add a plan: check">
       <p class="help"><strong>Step 3 of 3:</strong> Is this right?</p>
-      <div class="card confirm-box">
-        <p class="when" id="acWhen"></p>
+      <div class="card grow confirm-box">
         <h2 id="acWhat"></h2>
+        <p class="when" id="acWhen"></p>
       </div>
-      <div class="pair">
-        <button class="cal" id="addYes" style="justify-content:center"><span class="big">Yes, add it</span></button>
-        <button class="plain" data-go="addTime" style="justify-content:center"><span class="big">No, go back</span></button>
-      </div>
+      <button class="cal c" id="addYes" style="min-height:84px"><span class="big">Yes, add it</span></button>
+      <button class="plain c" data-go="addTime" style="min-height:84px"><span class="big">No, go back</span></button>
     </section>
 
     <!-- REMOVE PLAN -->
     <section class="screen" id="removeConfirm" aria-label="Remove a plan">
-      <div class="card confirm-box">
+      <div class="card grow confirm-box">
         <h2 id="rmQuestion"></h2>
         <p id="rmWhen"></p>
       </div>
-      <div class="pair">
-        <button class="no" id="rmYes" style="justify-content:center"><span class="big">Yes, remove it</span></button>
-        <button class="plain" data-go="calendar" style="justify-content:center"><span class="big">No, keep it</span></button>
-      </div>
+      <button class="no c" id="rmYes" style="min-height:84px"><span class="big">Yes, remove it</span></button>
+      <button class="plain c" data-go="calendar" style="min-height:84px"><span class="big">No, keep it</span></button>
     </section>
 
     <!-- DONE -->
     <section class="screen" id="done" aria-label="Done">
-      <div class="banner" id="doneText" role="status"></div>
-      <button class="home-btn" data-go="home"><span class="big">⌂ Home</span></button>
+      <div class="banner done-box" id="doneText" role="status"></div>
+      <button class="home-btn c" data-go="home" style="min-height:84px"><span class="big">⌂ Home</span></button>
     </section>
 
   </main>
@@ -494,7 +474,7 @@
   let viewYear = today.getFullYear(), viewMonth = today.getMonth(), picked = new Date(today);
   const longDate = d => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
-  $("todayBox").innerHTML = `Today is<strong>${today.toLocaleDateString(undefined, { weekday: "long" })}</strong>${today.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}`;
+  $("todayBox").innerHTML = `Today is <strong>${today.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</strong>`;
 
   function renderCalendar() {
     $("monthName").textContent = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -523,18 +503,18 @@
     const isToday = dayKey(picked) === dayKey(today);
     $("dayTitle").textContent = isToday ? "Today's plans" : longDate(picked);
     const list = plansOn(picked);
-    $("calList").innerHTML = list.length ? "" : '<div class="card"><p>Nothing planned this day.</p></div>';
+    $("calList").innerHTML = list.length ? "" : '<div class="plan"><span>Nothing planned.</span></div>';
     list.forEach(ev => {
       const c = document.createElement("div");
-      c.className = "card";
-      c.innerHTML = '<p class="when"></p><h2></h2><p></p>';
-      c.querySelector(".when").textContent = ev.time;
-      c.querySelector("h2").textContent = ev.what;
-      c.querySelector("p:last-of-type").textContent = ev.where || "Added by you";
+      c.className = "plan";
+      c.innerHTML = "<b></b><span></span>";
+      c.querySelector("b").textContent = ev.time;
+      c.querySelector("span").textContent = ev.what;
       if (ev.mine) {
         const r = document.createElement("button");
         r.className = "rm";
-        r.textContent = "Remove this plan";
+        r.textContent = "Remove";
+        r.setAttribute("aria-label", `Remove ${ev.what}`);
         r.addEventListener("click", () => {
           removing = ev;
           $("rmQuestion").textContent = `Remove "${ev.what}"?`;
@@ -545,7 +525,6 @@
       }
       $("calList").appendChild(c);
     });
-    $("addPlanLabel").textContent = isToday ? "Add a plan for today" : `Add a plan for ${picked.toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
     renderHome();
   }
   function renderHome() {
@@ -568,8 +547,8 @@
   const whatPresets = ["🩺 Doctor", "🍽️ Lunch", "👨‍👩‍👧 Family visit", "📞 Phone call", "💊 Pharmacy", "⛪ Church"];
   whatPresets.forEach(w => {
     const b = document.createElement("button");
-    b.className = "cal";
-    b.innerHTML = `<span class="big" style="font-size:28px">${w}</span>`;
+    b.className = "cal c";
+    b.innerHTML = `<span class="big" style="font-size:23px">${w}</span>`;
     b.addEventListener("click", () => pickWhat(w.replace(/^\S+\s/, "")));
     $("whatChoices").appendChild(b);
   });
@@ -583,7 +562,7 @@
     if (!v) { $("whatOther").focus(); $("whatOther").placeholder = "Type something first"; return; }
     pickWhat(v);
   });
-  const timeGroups = { Morning: ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM"], Afternoon: ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"], Evening: ["6:00 PM", "7:00 PM"] };
+  const timeGroups = { Morning: ["9:00 AM", "10:00 AM", "11:00 AM"], Afternoon: ["12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"], Evening: ["6:00 PM", "7:00 PM", "8:00 PM"] };
   Object.entries(timeGroups).forEach(([part, times]) => {
     $("timeChoices").insertAdjacentHTML("beforeend", `<div class="part">${part}</div>`);
     times.forEach(t => {
@@ -602,7 +581,7 @@
   $("addPlanBtn").addEventListener("click", () => {
     newPlan = { date: new Date(picked) };
     $("whatOther").value = "";
-    $("addForDay").textContent = "(" + longDate(picked) + ")";
+    $("addForDay").textContent = picked.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
     go("addWhat");
   });
   $("addYes").addEventListener("click", () => {
@@ -652,15 +631,17 @@
     $("readFrom").textContent = `From ${m.from}`;
     $("readBody").textContent = m.text;
     $("replySent").hidden = true;
+    $("replyHelp").hidden = false;
     go("readMsg");
   }
   replies.forEach(r => {
     const b = document.createElement("button");
-    b.className = "msg";
-    b.innerHTML = `<span class="big" style="font-size:28px">${r}</span>`;
+    b.className = "msg c";
+    b.innerHTML = `<span class="big" style="font-size:24px">${r}</span>`;
     b.addEventListener("click", () => {
       $("replySent").textContent = `Sent to ${reading.from}: "${r}"`;
       $("replySent").hidden = false;
+      $("replyHelp").hidden = true;
     });
     $("quickReplies").appendChild(b);
   });
@@ -670,7 +651,7 @@
   let chosenPhoto = null, chosenPerson = null;
   photos.forEach(ph => {
     const b = document.createElement("button");
-    b.className = "plain";
+    b.className = "plain pic-btn";
     b.innerHTML = `<span class="pic" aria-hidden="true">${ph.pic}</span><span>${ph.name}</span>`;
     b.addEventListener("click", () => {
       chosenPhoto = ph;
@@ -725,7 +706,7 @@
   };
   function setSpeaking(on) {
     $("speakBtn").classList.toggle("on", on);
-    $("speakLabel").textContent = on ? "Stop reading" : "Read aloud";
+    $("speakLabel").innerHTML = on ? "Stop<br>reading" : "Read<br>aloud";
   }
   function stopSpeaking() { if (tts) tts.cancel(); setSpeaking(false); }
   if (tts && window.SpeechSynthesisUtterance) {
@@ -745,8 +726,8 @@
   // ---- Clock ----
   function tick() {
     const d = new Date();
-    $("clock").textContent = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
-      + "  ·  " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    $("clockTime").textContent = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    $("clockDate").textContent = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   }
   tick(); setInterval(tick, 30000);
 </script>
